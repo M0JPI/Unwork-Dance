@@ -59,6 +59,10 @@ with sync_playwright() as p:
     check('and every bench, bar and cable can be drawn', pg.evaluate("(()=>{const x=document.createElement('canvas').getContext('2d'),o={ink:'#fff',mark:'#fff',bg:'#000',w:124,h:134};try{for(const s of STEPS)for(const k of ['back','front'])for(let i=0;i<30;i++)M[s.id][k]?.(x,i/30,o);return true}catch(e){return false}})()"))
     check('John’s four are where he put them', pg.evaluate("[['movement-choir',10,3],['breathe-as-one',3,3],['angry-feet',0,2],['fingertip-rain',10,1]].every(([i,g,h])=>STEPS.some(s=>s.id===i&&s.gate===g&&s.hue===h))"))
     check('each has one home, and no gate or colour is empty', pg.evaluate("new Set(STEPS.map(s=>s.id)).size===STEPS.length&&Object.keys(M).length===STEPS.length&&[...Array(48)].every((_,i)=>STEPS.some(s=>s.gate===(i>>2)&&s.hue===i%4&&!M[s.id].figs))"))
+    look = "((ink,a)=>{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle=ink;x.fillRect(0,0,120,120);x.translate(60,60);x.scale(6,-6);Art.face(x,{head:[0,0],look:{f:[Math.sin(a),0,Math.cos(a)],up:[0,1,0]}},ink,ink);const d=x.getImageData(0,0,120,120).data,b=[1,3,5].map(i=>parseInt(ink.substr(i,2),16));let n=0;for(let i=0;i<d.length;i+=4)n+=Math.abs(d[i]-b[0])+Math.abs(d[i+1]-b[1])+Math.abs(d[i+2]-b[2])>90;return n})"
+    seen = pg.evaluate("['#f0c49a','#c98d62','#8d5c3e','#6d4530','#a9d3a2','#c3b2ee'].flatMap(k=>[0,Math.PI/2,-Math.PI/2].map(a=>" + look + "(k,a)))")
+    check('a face shows on every skin tone, from the front and both sides', min(seen) > 250, seen)
+    check('and is hidden from behind', pg.evaluate(look + "('#6d4530',Math.PI)") == 0)
     pg.evaluate("document.getElementById('again').click()")
     check('two faeries to begin with', pg.evaluate("Game.on('partner')&&Game.Z.who.faerie"))
     fits = True
