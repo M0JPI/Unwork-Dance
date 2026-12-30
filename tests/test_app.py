@@ -57,6 +57,7 @@ with sync_playwright() as p:
     check('the numbers are even', pg.evaluate('WORLDS.length') == 12)
     check('every movement moves, all the way round', pg.evaluate("STEPS.every(s=>(M[s.id].figs||[M[s.id]]).every(f=>[...Array(24)].every((_,i)=>{const J=solve(f.f(i/24));return [...J.a,...J.b,...J.l,...J.r,...J.spine,J.head].flat().every(isFinite)})))"))
     check('and every bench, bar and cable can be drawn', pg.evaluate("(()=>{const x=document.createElement('canvas').getContext('2d'),o={ink:'#fff',mark:'#fff',bg:'#000',w:124,h:134};try{for(const s of STEPS)for(const k of ['back','front'])for(let i=0;i<30;i++)M[s.id][k]?.(x,i/30,o);return true}catch(e){return false}})()"))
+    check('John’s four are where he put them', pg.evaluate("[['movement-choir',10,3],['breathe-as-one',3,3],['angry-feet',0,2],['fingertip-rain',10,1]].every(([i,g,h])=>STEPS.some(s=>s.id===i&&s.gate===g&&s.hue===h))"))
     check('each has one home, and no gate or colour is empty', pg.evaluate("new Set(STEPS.map(s=>s.id)).size===STEPS.length&&Object.keys(M).length===STEPS.length&&[...Array(48)].every((_,i)=>STEPS.some(s=>s.gate===(i>>2)&&s.hue===i%4&&!M[s.id].figs))"))
     pg.evaluate("document.getElementById('again').click()")
     check('two faeries to begin with', pg.evaluate("Game.on('partner')&&Game.Z.who.faerie"))
