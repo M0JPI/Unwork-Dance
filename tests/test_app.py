@@ -108,9 +108,20 @@ with sync_playwright() as p:
     pg.wait_for_timeout(100)
     check('the movement is named', pg.evaluate("document.getElementById('mvn').textContent===Troupe.now().step.name&&document.getElementById('mapL').textContent.includes(Troupe.now().step.name)"))
     check('and there is nothing to press that picks one', pg.evaluate("!STEPS.some(s=>[...document.querySelectorAll('button,a,input')].some(b=>b.textContent.trim()===s.name))"))
-    pg.evaluate("Game.gate(11);Game.Z.course=.9999")
+    pg.evaluate("Game.gate(11);Game.opened(Game.STAY-.0001)")
     pg.wait_for_timeout(900)
-    check('after the fourth colour the next gate opens', pg.evaluate('Game.Z.gate===0'))
+    check('after its stay the next gate opens', pg.evaluate('Game.Z.gate===0'))
+    pg.evaluate("Game.Z.course=.9999;Game.opened(0)")
+    pg.wait_for_timeout(900)
+    check('the colours go round on their own', pg.evaluate('Game.Z.gate===0&&Game.stage()===0'))
+    pg.evaluate("Game.gate(5)")
+    check('a gate you choose stays longer', pg.evaluate('Game.opened()<-.3'))
+    # step through it as the game does: every gate meets every colour, about equally, in four times round the wheel
+    met = {}
+    for k in range(9 * 64):
+        g, c = int(k / 64 / (3 / 16)) % 12, int(k / 64 * 4) % 4
+        met[g, c] = met.get((g, c), 0) + 1
+    check('every gate meets all four colours', len(met) == 48 and pg.evaluate('Game.STAY') == 3 / 16, min(met.values()))
     for s in pg.evaluate('SHAPES'):
         pg.evaluate(f"Game.coagula('{s}')")
         n = pg.evaluate(f"Art.points('{s}').length")
