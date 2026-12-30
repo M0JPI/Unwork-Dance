@@ -216,6 +216,12 @@ with sync_playwright() as p:
     check('Reload with no connection changes nothing', 'nothing has changed' in pg.inner_text('#reloadSay') and pg.evaluate("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>20)"))
     pg.reload()
     pg.wait_for_timeout(1500)
+    for w, h in ((800, 360), (1366, 687), (1920, 1000)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        pg.wait_for_timeout(250)
+        q = pg.evaluate("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(),s=r('stage'),p=r('side');return[s.left,Math.round(s.bottom-innerHeight),Math.round(p.right-innerWidth),Math.round(p.left-s.right),s.width>=p.width]})()")
+        check(f'the scene reaches the edge at {w} by {h}', q == [0, 0, 0, 0, True], q)
+    pg.set_viewport_size({'width': 412, 'height': 891})
     check('its identity is its own', pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(m=>m.id==='/Unwork-Dance/')"))
     check('it opens with no connection', pg.evaluate("document.querySelectorAll('.lever').length>10&&Object.values(Art.IMG).every(i=>i.naturalWidth>0)"))
     check('it keeps only the word', pg.evaluate("Object.keys(localStorage).join()==='unwork-dance:word'"))
