@@ -23,6 +23,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [data-tab=play] #map{display:block}
 .small:not(.land) .maprow,.small:not(.land) #map,.small:not(.land) #foot{display:none}.small:not(.land) .ctl{padding-bottom:8px}
+.mid:not(.land) .maprow,.mid:not(.land) #map,.mid:not(.land) #foot,.mid:not(.land):not(.fs) #open,.mid:not(.land) #given>:not(#step):not(#gsay){display:none}.mid:not(.land) .ctl{padding:6px 10px}.mid:not(.land) #panel{padding:6px 12px 10px}
+.mid:not(.land) #given{display:flex;flex-direction:column;min-height:100%}.mid:not(.land) #step{margin:0;order:-1}.mid:not(.land) #gsay{margin:auto;padding:4px 0;text-align:center;text-wrap:balance}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1240px;margin:auto}
 header{display:flex;gap:6px;padding:6px 10px;flex:none}header button{border-radius:12px;font-weight:700;color:var(--soft);padding:0 8px}header [data-tab]{flex:1;font-size:18px;background:var(--card)}header [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ib{width:48px;display:grid;place-items:center;flex:none;border-radius:12px;color:var(--soft)}.fs header{display:none}
