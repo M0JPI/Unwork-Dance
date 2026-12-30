@@ -102,7 +102,7 @@ const STEPS=[
 ["stop-start",5,2,"Stop, start","Walk. Stop in the middle of a step, just as you are. Wait until you want to move, not until you think you should."],
 ["half-moon",5,2,"Half Moon","From a wide stance, tip sideways over one leg until the other floats up. One hand reaches down, the other up. Come back the way you went, then change sides."],
 ["standing-figure-four",5,2,"Standing Figure Four","Stand on one leg and rest the other ankle above your knee. Sit back a little, stay, and rise. Change sides."],
-["lord-of-the-dance",5,2,"Lord of the Dance","Only the front half: reach forward, one foot floating behind, then go."],
+["lord-of-the-dance",5,2,"Lord of the Dance","Named for Nataraja, the Hindu god Shiva as Lord of the Dance. Reach forward, let one foot float behind you, and stay a breath before you go."],
 ["robot-arm",5,2,"Robot arm","Move one joint at a time: shoulder, elbow, wrist, fingers. Precise, with a pause after each. Then let the machine melt into a human arm.","w"],
 ["warrior-ii",5,3,"Warrior II","Drop into it on the beat, turn the front foot, and land on the other side."],
 ["warrior-iii",5,3,"Warrior III","Tip forward from the hip as one leg floats up behind you. Make one line from head to heel, then stand up again. Change sides."],
