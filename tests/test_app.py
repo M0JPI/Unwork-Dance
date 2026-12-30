@@ -108,6 +108,7 @@ with sync_playwright() as p:
     check('the sum is not cut off', pg.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('foot'))"))
     pg.click('#let')
     pg.wait_for_timeout(600)
+    check('it wears a glamour of its own choosing', pg.evaluate("(()=>{const b=document.getElementById('let'),seen=new Set;let ok=true;for(let i=0;i<40;i++){App.takeBack(false);const was=Game.Z.glam;App.letGo();const a=GLAMS.find(g=>g.id===Game.Z.glam).accent,n=parseInt(a.slice(1),16);seen.add(a);ok=ok&&Game.Z.glam!==was&&getComputedStyle(b).backgroundColor===`rgb(${n>>16}, ${n>>8&255}, ${n&255})`}return ok&&seen.size===GLAMS.length})()"))
     check('let go', pg.evaluate("App.state().god&&document.getElementById('let').textContent==='Let Love'"))
     check('the dance box stays, in view', pg.evaluate("(r=>r.height>40&&r.top<innerHeight)(document.getElementById('step').getBoundingClientRect())") and pg.inner_text('#mvn') == pg.evaluate('Troupe.now().step.name'))
     for w, h in ((360, 640), (390, 760), (412, 807), (412, 891)):

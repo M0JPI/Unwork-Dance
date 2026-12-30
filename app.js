@@ -1,5 +1,5 @@
 // The panels, the levers, letting go, and starting up
-const VERSION='2.5';
+const VERSION='2.6';
 const App=(()=>{const $=i=>document.getElementById(i),Z=Game.Z,pick=a=>a[Math.random()*a.length|0],esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let word=HANDS[0],god=false,tt=0,manner={},brew=[],lastSaid='',hold=[];
 const cap=s=>s[0].toUpperCase()+s.slice(1),fill=s=>s.replace('{W}',cap(word)).replace('{w}',word);
@@ -70,12 +70,14 @@ const ACT={knot(){Game.knot()},kettle(){Game.kettle();later(()=>toast('There it 
 // ---- chance
 // the next place: all twelve come round, in a new order each time
 let bag=[],stay=0;function onward(){if(!bag.length)bag=WORLDS.map(w=>w.id).sort(()=>Math.random()-.5);let w=bag.pop();if(w===Z.world){if(!bag.length)bag=WORLDS.map(q=>q.id).filter(q=>q!==w).sort(()=>Math.random()-.5);w=bag.pop()}Game.world(w)}
-const CH=[()=>Game.gate(Math.random()*12|0),()=>Z.kind=pick(KINDS)[0],()=>Z.glam=pick(GLAMS).id,()=>Z.falls=pick(FALLS)[0],()=>Z.folds=Math.random()<.8?1:pick(FOLDS)[0],()=>{const w=pick(COMPANY.slice(1))[0];Z.who[w]=!Z.who[w]},()=>{Z.course=Math.random()},()=>{const k=pick(['ring','tail','foxfire','lanterns','threads','stopper','disco']);Z.on[k]=!Z.on[k]},()=>Sound.planet(Math.random()*7|0),()=>Game.coagula(pick(SHAPES)),()=>Game.solve()];
-function chance(){Game.gate(Math.random()*12|0);Game.world(pick(WORLDS.filter(w=>w.id!==Z.world)).id);Z.course=Math.random();Z.kind=pick(KINDS)[0];Z.glam=pick(GLAMS).id;Z.falls=Math.random()<.5?'none':pick(FALLS)[0];Z.folds=Math.random()<.72?1:pick(FOLDS)[0];for(const[w]of COMPANY)Z.who[w]=Math.random()<(w==='faerie'?.7:.28);for(const k of['ring','tail','foxfire','lanterns','stopper'])Z.on[k]=Math.random()<.25;Z.dial.hour=Math.random();Sound.planet(Math.random()*7|0);Sound.bell();stageText();sync()}
+const CH=[()=>Game.gate(Math.random()*12|0),()=>Z.kind=pick(KINDS)[0],()=>glamour(),()=>Z.falls=pick(FALLS)[0],()=>Z.folds=Math.random()<.8?1:pick(FOLDS)[0],()=>{const w=pick(COMPANY.slice(1))[0];Z.who[w]=!Z.who[w]},()=>{Z.course=Math.random()},()=>{const k=pick(['ring','tail','foxfire','lanterns','threads','stopper','disco']);Z.on[k]=!Z.on[k]},()=>Sound.planet(Math.random()*7|0),()=>Game.coagula(pick(SHAPES)),()=>Game.solve()];
+function chance(){Game.gate(Math.random()*12|0);Game.world(pick(WORLDS.filter(w=>w.id!==Z.world)).id);Z.course=Math.random();Z.kind=pick(KINDS)[0];glamour();Z.falls=Math.random()<.5?'none':pick(FALLS)[0];Z.folds=Math.random()<.72?1:pick(FOLDS)[0];for(const[w]of COMPANY)Z.who[w]=Math.random()<(w==='faerie'?.7:.28);for(const k of['ring','tail','foxfire','lanterns','stopper'])Z.on[k]=Math.random()<.25;Z.dial.hour=Math.random();Sound.planet(Math.random()*7|0);Sound.bell();stageText();sync()}
 
 // ---- letting go. Everything you set sets itself down, and then it carries on without you
 let gt=0,wake=null;const awake=async v=>{try{if(v&&!wake)wake=await navigator.wakeLock?.request('screen');else if(!v){wake?.release();wake=null}}catch{wake=null}};
-function letGo(){god=true;document.body.classList.add('god');const b=$('let');b.textContent='Let '+word;b.setAttribute('aria-pressed',true);awake(true);
+// it picks its own glamour first, never the one you had, so the button turns straight to that colour
+const glamour=()=>{Z.glam=pick(GLAMS.filter(g=>g.id!==Z.glam)).id;Game.redraw()};
+function letGo(){glamour();sync();god=true;document.body.classList.add('god');const b=$('let');b.textContent='Let '+word;b.setAttribute('aria-pressed',true);awake(true);
   const up=[...LEVERS.map(l=>l[0]),'threads','wandering','blanket','disco'].filter(k=>k!=='breathe'&&k!=='wander'&&Z.on[k]);up.forEach((k,i)=>later(()=>{if(!god)return;Z.on[k]=false;sync()},400+i*380));for(let i=1;i<=40;i++)later(()=>{if(god)for(const d of DIALS)if(d[0]!=='hour')Z.dial[d[0]]+=(d[4]-Z.dial[d[0]])*.09;dials()},i*90);
   Z.on.wander=Z.on.partner=Z.who.faerie=Z.keep=true;Z.folds=1;stay=0;Game.solve();Sound.bell(0);$('panel').scrollTop=0;$('play').hidden=$('cabinet').hidden=true;const g=$('given');g.hidden=false;g.innerHTML=`<h2>Let ${esc(word)}</h2><p class="lead" id="gsay" style="transition:opacity 1.2s">Nothing for you to do.</p><p class="d" style="margin-top:14px">It’s playing by itself now, and it’ll carry on for as long as you like. The screen will stay on.</p><div class="chips" style="margin-top:14px"><button id="back">Take it back</button></div><p class="credit">You can still touch the glass. It won’t mind.</p>`;const c=$('step');$('gsay').after(c);c.tabIndex=0;c.setAttribute('role','button');clearInterval(gt);gt=setInterval(given,15000);sync();refit()}
 // the dance box stays while the hands are off. A tap puts that down too, until they take hold again
