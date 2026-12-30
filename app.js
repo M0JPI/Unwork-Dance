@@ -1,5 +1,5 @@
 // The panels, the levers, letting go, and starting up
-const VERSION='2.9';
+const VERSION='2.9.1';
 const App=(()=>{const $=i=>document.getElementById(i),Z=Game.Z,pick=a=>a[Math.random()*a.length|0],esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let word=HANDS[0],god=false,tt=0,manner={},brew=[],lastSaid='',hold=[];
 const cap=s=>s[0].toUpperCase()+s.slice(1),fill=s=>s.replace('{W}',cap(word)).replace('{w}',word);
@@ -12,7 +12,7 @@ const press=(sel,f)=>{for(const b of document.querySelectorAll(sel))b.setAttribu
 
 // ---- Play
 const seg=(k,list,cls='chips')=>`<div class="${cls}" role="group">${list.map(([id,n])=>`<button data-${k}="${id}">${esc(n)}</button>`).join('')}</div>`;
-function play(){$('play').innerHTML=`<div class="now"><canvas id="live" aria-hidden="true"></canvas><div><p class="src" id="st"></p><h2 id="gn"></h2><p class="d">Next: whenever</p></div></div>
+function play(){$('play').innerHTML=`<div class="now"><canvas id="live" aria-hidden="true"></canvas><div><p class="src" id="st"></p><h2 id="gn"></h2><p class="d">Next: whatever, whenever</p></div></div>
 <div class="card" id="step"><p class="d" id="mvk">Dancing now</p><h3 id="mvn"></h3><p id="mvt"></p><p class="d" id="mvw"></p></div><p class="lead" id="gf"></p><p class="d" id="gy"></p>
 <div class="two"><button id="solve">Solve<small>let it come undone</small></button><button id="coag">Coagula<small>let it come home</small></button></div>
 <h3>Let go of something</h3><form id="letf" autocomplete="off"><input type="text" id="letin" maxlength="90" aria-label="Something to let go of" placeholder="Having to plan for every eventuality"><button>Release</button></form><p class="d" id="letd" style="margin-top:7px">It isn’t kept, and it isn’t sent anywhere.</p>
