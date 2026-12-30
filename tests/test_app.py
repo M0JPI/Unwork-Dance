@@ -222,6 +222,34 @@ with sync_playwright() as p:
     mp.wait_for_timeout(250)
     check('the Cabinet has no wheel button at that size', not mp.is_visible('#open') and not mp.evaluate('Game.size().round'))
     mp.close()
+    # every colour can be tapped, across its whole width, with Breathe out of the way
+    for w, h in ((360, 640), (360, 780), (412, 891)):
+        mp = b.new_context(viewport={'width': w, 'height': h}).new_page()
+        mp.goto(URL)
+        mp.wait_for_timeout(600)
+        bad = []
+        for way in ('wheel', 'middle', 'let go'):
+            if way == 'middle':
+                mp.click('#breathe')
+                mp.click('#open')
+            if way == 'let go':
+                mp.click('#let')
+            mp.wait_for_timeout(300)
+            for i, a in ((0, 0), (1, 90), (3, 270), (2, 150), (2, 165), (2, 180), (2, 195), (2, 210)):
+                if way == 'let go' and mp.get_attribute('#let', 'aria-pressed') != 'true':
+                    mp.click('#let')
+                    mp.wait_for_timeout(300)
+                mp.evaluate(f'Game.Z.course=({i}+2.5)%4/4')
+                for q in (.68, .75, .8):
+                    x, y = mp.evaluate(f"(()=>{{const G=Game.size(),c=document.getElementById('cv').getBoundingClientRect(),a={a}*Math.PI/180;return[c.left+G.cx+Math.sin(a)*G.R*{q},c.top+G.cy-Math.cos(a)*G.R*{q}]}})()")
+                    if mp.evaluate(f"document.elementFromPoint({x},{y})?.id") != 'cv':
+                        bad.append((way, a, q, 'covered'))
+                x, y = mp.evaluate(f"(()=>{{const G=Game.size(),c=document.getElementById('cv').getBoundingClientRect(),a={a}*Math.PI/180;return[c.left+G.cx+Math.sin(a)*G.R*.75,c.top+G.cy-Math.cos(a)*G.R*.75]}})()")
+                mp.mouse.click(x, y)
+                if mp.evaluate('Game.stage()') != i:
+                    bad.append((way, a, 'not chosen'))
+        check(f'every colour can be tapped at {w} by {h}', not bad, bad[:6])
+        mp.close()
     # full screen, from each size and back, with the resize arriving before or after the change
     look = "(()=>{const G=Game.size();return[document.getElementById('stage').clientHeight,G.round,!!G.wide]})()"
     pg.evaluate("document.querySelector('header [data-tab=play]').click()")
