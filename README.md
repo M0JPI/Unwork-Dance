@@ -1,0 +1,39 @@
+<p align="center"><img src="icon-192.png" width="120" alt="Two faeries, hands raised together under a star, inside a ring of four colours"></p>
+
+# Unwork Dance
+
+A game with nothing to win. There's a round glass inside a wheel, plenty of levers and dials, a good deal of faerie nonsense, and one big button for letting go.
+
+It needs no account and collects nothing. Once installed, it works offline.
+
+## Open it, or install it
+
+**👉 https://m0jpi.github.io/Unwork-Dance/**
+
+It runs in the browser as it is. To keep it on your phone like any other app:
+
+- **Android:** open the link in Chrome, tap **⋮**, then **Install app** (or **Add to Home screen**).
+- **iPhone or iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
+- **Computer:** open the link in Chrome and use the install icon in the address bar.
+
+The link works once GitHub Pages is switched on: **Settings**, then **Pages**, **Deploy from a branch**, `main` and `/ (root)`.
+
+## Changing it
+
+| File | What it holds |
+|---|---|
+| `words.js` | everything it says, and the lists of levers, dials, places and potions |
+| `art.js` | the places, the creatures and the motes |
+| `game.js` | the glass, the wheel and how things move |
+| `sound.js` | the music, which is made up as it goes along |
+| `app.js` | the panels, and letting go |
+| `alchemy.js` | the map: every movement's gate, colour, name and words |
+| `troupe.js` | how the faeries choose, and how the two of them dance together |
+| `icon.svg` | the icon the PNGs are made from |
+| `figure.js`, `moves.js` | the dancing figure and its 179 movements, from Dance Cycle and 5Rhythms Movements |
+
+To try a change, run `python3 -m http.server` in this folder and open `http://localhost:8000`. After any change, run `python3 build/build.py`, so installed copies fetch the new version, then `python3 tests/test_app.py`, which presses every button.
+
+## Credits
+
+The twelve gates are George Ripley's (*The Compound of Alchemy*, 1471). The four colours are the old Greek stages of the work. Matching dance movements to them is this game's own idea, not an old tradition. "Live adventurously" comes from the Quaker *Advices and Queries*. Fonts: Gelasio and Carlito, both under the SIL Open Font License. Drafted with AI assistance (Claude, Anthropic).

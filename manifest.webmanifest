@@ -1,0 +1,18 @@
+{
+ "id": "./",
+ "name": "Unwork Dance",
+ "short_name": "Unwork Dance",
+ "description": "A game with nothing to win: levers, dials and faerie nonsense, and one button for letting go.",
+ "lang": "en-GB",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#180f1f",
+ "theme_color": "#180f1f",
+ "categories": ["games", "entertainment"],
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
