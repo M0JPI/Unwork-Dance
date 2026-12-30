@@ -207,6 +207,21 @@ with sync_playwright() as p:
     pg.click('#next')
     check('touching it takes it back', pg.evaluate('!App.state().god'))
     check('and the dance box comes back to its place', pg.is_visible('#step') and pg.evaluate("document.querySelector('#play .now').nextElementSibling.id==='step'"))
+    # the middle size can have the wheel or not, and remembers which, on its own
+    mp = b.new_context(viewport={'width': 360, 'height': 780}).new_page()
+    mp.goto(URL)
+    mp.wait_for_timeout(700)
+    rnd = lambda: (mp.wait_for_timeout(250), mp.evaluate('Game.size().round'))[1]
+    got = [rnd()]
+    for q in ('#breathe', '#open', '#let', '#full', '#fsMenu', '#breathe', '#breathe', '#breathe', '#open'):
+        mp.click(q)
+        got.append(rnd())
+    check('the wheel can show or hide at the middle size', got == [True, False, True, True, True, True, False, True, True, False], got)
+    mp.click('#let')
+    mp.click('header [data-tab=cabinet]')
+    mp.wait_for_timeout(250)
+    check('the Cabinet has no wheel button at that size', not mp.is_visible('#open') and not mp.evaluate('Game.size().round'))
+    mp.close()
     # full screen, from each size and back, with the resize arriving before or after the change
     look = "(()=>{const G=Game.size();return[document.getElementById('stage').clientHeight,G.round,!!G.wide]})()"
     pg.evaluate("document.querySelector('header [data-tab=play]').click()")
