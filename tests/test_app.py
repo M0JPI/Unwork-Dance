@@ -216,6 +216,7 @@ with sync_playwright() as p:
     check('Reload with no connection changes nothing', 'nothing has changed' in pg.inner_text('#reloadSay') and pg.evaluate("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>20)"))
     pg.reload()
     pg.wait_for_timeout(1500)
+    check('its identity is its own', pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(m=>m.id==='/Unwork-Dance/')"))
     check('it opens with no connection', pg.evaluate("document.querySelectorAll('.lever').length>10&&Object.values(Art.IMG).every(i=>i.naturalWidth>0)"))
     check('it keeps only the word', pg.evaluate("Object.keys(localStorage).join()==='unwork-dance:word'"))
     errors[:] = [e for e in errors if 'Failed to load resource' not in e]  # the one Reload meets with no connection
