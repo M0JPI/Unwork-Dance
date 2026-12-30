@@ -141,6 +141,10 @@ function init(cb){({tapped,staged,gated}=cb);const c=$('cv');c.addEventListener(
   new ResizeObserver(()=>dirty=true).observe($('stage'));for(const k of['contextlost','contextrestored'])c.addEventListener(k,()=>dirty=true);document.addEventListener('visibilitychange',()=>{if(!document.hidden){dirty=true;last=performance.now()}});document.fonts?.ready.then(()=>dirty=true);requestAnimationFrame(frame)}
 return{opened:v=>v==null?opened:opened=v,STAY,gap,drawn:()=>drawn,Z,on,stage,colours,wear:()=>wear,init,burst,letters,redraw:()=>dirty=true,
  world(id){if(id===Z.world)return;was=Z.world;Z.world=id;wf=0},// the start of the 36-minute pattern: Calcination and Nigredo, both just beginning
+ // the arrows go to the start of the gate before or after, with the colour it begins in on this trip. Trip r starts r colours along, and each gate 3/16 of a round after the last. From somewhere off the pattern, it's the nearest trip
+ turn(n){let r=Math.round((Z.course-Math.max(0,opened)-Z.gate*STAY)*4),g=Z.gate+n;if(g>11){g-=12;r++}if(g<0){g+=12;r--}Z.gate=g;Z.course=((g*STAY+r/4)%1+1)%1;opened=0;shapeT=0;staged();gated()},
+ // open partway through any gate on any trip
+ join(){const u=R1()*STAY*.8;Z.gate=R1()*12|0;Z.course=(Z.gate*STAY+(R1()*4|0)/4+u)%1;opened=u},
  begin(){Z.gate=0;Z.course=0;opened=0;shapeT=0;staged();gated()},
  gate(i){Z.gate=(i+12)%12;opened=STAY-.5;shapeT=0;gated()},
  solve(){mist=1;shapeT=0},coagula(s){shape=s;shapeT=9;mist=0},knot(){knotT=0},light(){lightT=0},kettle(){kettleT=0},clear(){B.length=PL.length=LT.length=0;for(const p of M)p.see=0,p.x=null},size:()=>G}})();

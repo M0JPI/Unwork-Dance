@@ -119,6 +119,17 @@ with sync_playwright() as p:
     check('Begin again goes to Calcination and Nigredo', pg.evaluate("Game.Z.gate===0&&Game.stage()===0&&Game.Z.course<.01&&Math.abs(Game.opened())<.01") and pg.inner_text('#gn') == 'Calcination')
     pg.evaluate("App.letGo()")
     pg.wait_for_timeout(300)
+    pg.evaluate("App.takeBack();document.getElementById('again').click()")
+    walk = pg.evaluate('''()=>{const L=[],see=()=>L.push([Game.Z.gate,Game.stage(),Game.Z.course,Game.opened()]);see();
+        for(let i=0;i<48;i++){document.getElementById('next').click();see()}for(let i=0;i<48;i++){document.getElementById('prev').click();see()}return L}''')
+    want = [(i % 12, (i * 3 // 4) % 4) for i in list(range(49)) + list(range(47, -1, -1))]
+    check('the arrows keep the four trips, there and back', [tuple(q[:2]) for q in walk] == want and all(abs(q[2] - (k * 3 / 16) % 1) < .02 for q, k in zip(walk, list(range(49)) + list(range(47, -1, -1)))), walk[:6])
+    check('every pair of gate and colour starts once in the trips it should', len({tuple(q[:2]) for q in walk[:48]}) == 48)
+    pg.evaluate("Game.gate(3);Game.Z.course=.3;document.getElementById('next').click()")
+    g = pg.evaluate("[Game.Z.gate,(Game.Z.course-4*3/16)*4]")
+    check('and find the nearest trip after a gate is chosen', g[0] == 4 and abs(g[1] - round(g[1])) < .02, g)
+    pg.evaluate("document.getElementById('again').click();App.letGo()")
+    pg.wait_for_timeout(300)
     check('and Let go carries on from there', pg.evaluate("Game.Z.gate===0&&Game.stage()===0&&Game.opened()<.02"))
     pg.evaluate("App.takeBack()")
     pg.evaluate("Game.gate(5)")
