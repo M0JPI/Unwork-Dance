@@ -2,7 +2,7 @@
 const Sound=(()=>{let A=null,out,L={},on=false,vol=.6,hush=1,planet=0,next=0,timer=0,want={bowls:1,bells:1,stream:0,hearth:0,wind:0},drone=[];
 const P=()=>PLANETS[planet],note=i=>{const[,root,sc]=P(),n=sc.length;return root*Math.pow(2,Math.floor(i/n)+sc[((i%n)+n)%n]/12)};
 function noise(){const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=.97*l+.03*(Math.random()*2-1);d[i]=l*6}const s=A.createBufferSource();s.buffer=b;s.loop=true;s.start();return s}
-function start(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;A=new C();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();out.connect(c);c.connect(A.destination);
+function start(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;try{navigator.audioSession.type='ambient'}catch{}/* asks to mix with other apps' sound, where the browser knows how */A=new C();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();out.connect(c);c.connect(A.destination);
   const echo=A.createDelay(1.2),fb=A.createGain(),lp=A.createBiquadFilter();echo.delayTime.value=.43;fb.gain.value=.42;lp.type='lowpass';lp.frequency.value=1800;echo.connect(lp);lp.connect(fb);fb.connect(echo);lp.connect(out);
   for(const k in want){L[k]=A.createGain();L[k].gain.value=0;L[k].connect(out)}L.bells.connect(echo);L.bowls.connect(echo);
   for(let i=0;i<4;i++){const o=A.createOscillator(),g=A.createGain(),m=A.createOscillator(),mg=A.createGain();g.gain.value=[.12,.075,.05,.03][i];m.frequency.value=.05+.031*i;mg.gain.value=g.gain.value*.6;m.connect(mg);mg.connect(g.gain);o.connect(g);g.connect(L.bowls);o.start();m.start();drone.push(o)}
@@ -13,6 +13,8 @@ function level(){if(!A)return;const t=A.currentTime;out.gain.setTargetAtTime(on?
 function bell(i=Math.floor(Math.random()*12),v=.5){if(!A||!on||!want.bells)return;const t=A.currentTime+.01,f=note(i+5);for(const[m,a,d]of[[1,.2,3.4],[2.01,.07,2],[3.02,.035,1.1]]){const o=A.createOscillator(),g=A.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(L.bells);o.start(t);o.stop(t+d+.1)}}
 function crackle(){const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=500+Math.random()*2200;g.gain.setValueAtTime(.05*Math.random(),t);g.gain.exponentialRampToValueAtTime(.0001,t+.025);o.connect(g);g.connect(L.hearth);o.start(t);o.stop(t+.04)}
 function tick(){if(!A||!on||document.hidden)return;if(want.hearth&&Math.random()<.35)crackle();if(A.currentTime>next){bell(undefined,.28+.3*Math.random());next=A.currentTime+2.4+Math.random()*6.5}}
-function set(v){on=v;if(on&&!A&&!start()){on=false;return false}if(A&&on)A.resume?.();level();clearInterval(timer);if(on)timer=setInterval(tick,140);return on}
-return{set,bell,isOn:()=>on,want:()=>want,layer(k,v){want[k]=v;level()},planet(i){planet=i;tune()},at:()=>planet,volume(v){vol=v;level()},vol:()=>vol,hush(v){hush=v;level()}}})();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&Sound.isOn())Sound.hush(0);else Sound.hush(typeof Game!=='undefined'&&Game.on('hush')?.18:1)});
+// let go of the device's audio altogether once it's quiet, so that other apps can have it
+let nap=0;function rest(){clearTimeout(nap);if(!A)return;if(on&&!document.hidden)A.resume?.();else nap=setTimeout(()=>A.suspend?.(),2500)}
+function set(v){on=v;if(on&&!A&&!start()){on=false;return false}rest();level();clearInterval(timer);if(on)timer=setInterval(tick,140);return on}
+return{rest,state:()=>A?A.state:'none',set,bell,isOn:()=>on,want:()=>want,layer(k,v){want[k]=v;level()},planet(i){planet=i;tune()},at:()=>planet,volume(v){vol=v;level()},vol:()=>vol,hush(v){hush=v;level()}}})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&Sound.isOn())Sound.hush(0);else Sound.hush(typeof Game!=='undefined'&&Game.on('hush')?.18:1);Sound.rest()});
