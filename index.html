@@ -24,7 +24,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 [data-tab=play] #map{display:block}
 .small:not(.land) .maprow,.small:not(.land) #map,.small:not(.land) #foot{display:none}.small:not(.land) .ctl{padding-bottom:8px}
 .mid:not(.land) .maprow,.mid:not(.land) #map,.mid:not(.land) #foot,.mid:not(.land):not(.fs) #open,.mid:not(.land) #given>:not(#step):not(#gsay){display:none}.mid:not(.land) .ctl{padding:6px 10px}.mid:not(.land) #panel{padding:6px 12px 10px}
-.mid:not(.land) #given{display:flex;flex-direction:column;min-height:100%}.mid:not(.land) #step{margin:0;order:-1}.mid:not(.land) #gsay{margin:auto;padding:4px 0;text-align:center;text-wrap:balance}
+.mid:not(.land) #given{display:flex;flex-direction:column;min-height:100%}.mid:not(.land) #play{display:flex;flex-direction:column}.mid:not(.land) .now{margin-top:14px}.mid:not(.land) .now canvas{display:none}.mid:not(.land) #step{margin:0;order:-1}.mid:not(.land) #gsay{margin:auto;padding:4px 0;text-align:center;text-wrap:balance}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1240px;margin:auto}
 header{display:flex;gap:6px;padding:6px 10px;flex:none}header button{border-radius:12px;font-weight:700;color:var(--soft);padding:0 8px}header [data-tab]{flex:1;font-size:18px;background:var(--card)}header [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ib{width:48px;display:grid;place-items:center;flex:none;border-radius:12px;color:var(--soft)}.fs header{display:none}
@@ -73,7 +73,7 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
   <button id="snd" class="ib" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndx" d="M17 9l4 6M21 9l-4 6"/></svg></button>
   <button id="open" class="ib" aria-pressed="false" aria-label="Open the glass: hide the wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22"/></svg></button>
   <p id="cap"></p>
-  <button id="breathe" aria-pressed="false" aria-label="Breathe: make the wheel small, to see all the words"><span>Breathe</span></button>
+  <button id="breathe" aria-pressed="false" aria-label="Breathe: change the size of the wheel, to see the words"><span>Breathe</span></button>
   <button id="fsMenu" class="ib" aria-label="Leave full screen" hidden><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
  <div id="side">
   <div class="maprow narrow"><span id="mapL"></span><span id="mapR">now, of now</span></div><canvas id="map" class="narrow" role="img" aria-label="The course of the work, which goes round"></canvas>
