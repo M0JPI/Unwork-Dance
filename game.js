@@ -3,7 +3,7 @@ const Game=(()=>{
 const $=i=>document.getElementById(i),T2=Math.PI*2,D=Math.PI/180,sin=Math.sin,cos=Math.cos,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,ease=u=>{u=lim(u,0,1);return u*u*(3-2*u)},R1=Math.random;
 const SERIF='Gelasio,Georgia,serif',SANS='Carlito,Calibri,system-ui,sans-serif',BG=[24,15,31],css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,lerp=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const Z={world:'glade',gate:1,course:.3,kind:'light',finger:'breath',folds:1,falls:'none',glam:'dusk',flag:-1,open:false,strip:false,small:false,mid:0,keep:false,on:{breathe:1,partner:1},who:{faerie:1,moths:1},dial:Object.fromEntries(DIALS.map(d=>[d[0],d[4]])),knob:0};
+const Z={world:'glade',gate:1,course:.3,kind:'light',finger:'breath',folds:1,falls:'none',glam:'dusk',flag:-1,open:false,strip:false,small:false,mid:0,full:false,keep:false,on:{breathe:1,partner:1},who:{faerie:1,moths:1},dial:Object.fromEntries(DIALS.map(d=>[d[0],d[4]])),knob:0};
 let G={},t=0,tw=0,last=0,E={},pal=[],wf=1,was=null,mist=0,shape=null,shapeT=0,knotT=9,lightT=99,kettleT=99,fall=0,stageCol=STAGES[1].col.slice(),tapped=()=>{},staged=()=>{},gated=()=>{},dirty=true,held=null;
 const stage=()=>Math.floor(Z.course*4)%4,on=k=>!!Z.on[k],e=k=>E[k]||0;
 const colours=()=>Z.flag>=0?FLAGS[Z.flag][1]:GLAMS.find(g=>g.id===Z.glam).cols;
@@ -20,9 +20,9 @@ function glass(){const v=canvas(G.gw*G.d,G.gh*G.d),x=v.getContext('2d'),r=G.S;x.
   const g=x.createRadialGradient(0,0,r*.72,0,0,r);g.addColorStop(0,'rgba(24,15,31,0)');g.addColorStop(.82,'rgba(24,15,31,.22)');g.addColorStop(1,'rgba(24,15,31,.8)');x.fillStyle=g;Art.oval(x,0,0,r,r);x.fill();
   x.lineCap='round';x.strokeStyle='rgba(255,255,255,.34)';x.lineWidth=r*.028;x.beginPath();x.arc(0,0,r*.915,-2.75,-1.95);x.stroke();x.beginPath();x.arc(0,0,r*.915,-1.83,-1.76);x.stroke();x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=r*.016;x.beginPath();x.arc(0,0,r*.93,.5,1.15);x.stroke();return v}
 // Z.mid is the middle size: the glass opened out, as tall as it can be with Z.mid px left for the words
-function layout(){const st=$('stage'),land=document.body.classList.contains('land'),fs=document.body.classList.contains('fs'),mid=G.wide=!!Z.mid&&!land&&!fs,w=st.parentElement.clientWidth||innerWidth;
+function layout(){const st=$('stage'),land=document.body.classList.contains('land'),fs=document.body.classList.contains('fs'),mid=!!Z.mid&&!land&&!fs,w=st.parentElement.clientWidth||innerWidth;
   st.style.height=land||fs?'':Math.round(mid&&!(Z.strip&&!document.body.classList.contains('god'))?lim(st.parentElement.clientHeight-document.querySelector('.ctl').offsetHeight-Z.mid,innerHeight*.3,w*1.3):Z.small?104:Z.strip?innerHeight*.33:Math.min(w,innerHeight*.52))+'px';const W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;const old=G.S;G.d=Math.min(2,devicePixelRatio||1);G.W=W;G.H=H;const cv=$('cv');cv.width=Math.round(W*G.d);cv.height=Math.round(H*G.d);G.cx=W/2;G.cy=H/2;G.R=Math.min(W,H)*.482;
-  G.round=!(Z.open||mid||((Z.strip||Z.small)&&!land&&!fs));G.S=G.round?G.R*RG.glass:Math.min(W,H)/2;G.gw=G.round?2*G.S:W;G.gh=G.round?2*G.S:H;G.hx=G.gw/2;G.hy=G.gh/2;
+  G.wide=mid||fs&&Z.full;/* full screen has its own choice of wheel or open picture */G.round=!(fs?Z.full:Z.open||mid||((Z.strip||Z.small)&&!land));G.S=G.round?G.R*RG.glass:Math.min(W,H)/2;G.gw=G.round?2*G.S:W;G.gh=G.round?2*G.S:H;G.hx=G.gw/2;G.hy=G.gh/2;
   G.a=canvas(G.gw*G.d,G.gh*G.d);G.b=canvas(G.gw*G.d,G.gh*G.d);G.c=canvas(G.gw*G.d,G.gh*G.d);$('breathe').style.top=Math.round(G.round?G.cy+G.S-44:!mid&&Z.small?G.cy-24:H-52)+'px';G.sheen=glass();if(G.round){G.dim=rings(false);G.lit=rings(true)}Art.forget();if(old)for(const p of[...M,...B,...LT,...PL])if(p.x!=null){p.x*=G.S/old;p.y*=G.S/old}map(true)}
 
 // ---- the motes, and what each gate does with them

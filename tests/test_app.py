@@ -168,6 +168,34 @@ with sync_playwright() as p:
     pg.click('#next')
     check('touching it takes it back', pg.evaluate('!App.state().god'))
     check('and the dance box comes back to its place', pg.is_visible('#step') and pg.evaluate("document.querySelector('#play .now').nextElementSibling.id==='step'"))
+    # full screen, from each size and back, with the resize arriving before or after the change
+    look = "(()=>{const G=Game.size();return[document.getElementById('stage').clientHeight,G.round,!!G.wide]})()"
+    pg.evaluate("document.querySelector('header [data-tab=play]').click()")
+    for i in range(3):
+        if pg.evaluate("Game.Z.mid>0||Game.Z.small"):
+            pg.click('#breathe')
+            pg.wait_for_timeout(100)
+    for name in ('wheel', 'middle', 'strip'):
+        pg.wait_for_timeout(250)
+        a = pg.evaluate(look)
+        for early in (0, 1):
+            pg.click('#full')
+            pg.set_viewport_size({'width': 412, 'height': 915})
+            pg.wait_for_timeout(350)
+            f = pg.evaluate(look)
+            pg.click('#open')
+            pg.wait_for_timeout(200)
+            g = pg.evaluate(look)
+            if early:
+                pg.set_viewport_size({'width': 412, 'height': 891})
+                pg.wait_for_timeout(150)
+            pg.click('#fsMenu')
+            if not early:
+                pg.set_viewport_size({'width': 412, 'height': 891})
+            pg.wait_for_timeout(350)
+            z = pg.evaluate(look)
+            check(f'full screen from the {name}, and back', f[0] > 880 and f[1] == (name == 'wheel') and f[2] == (name != 'wheel') and g[1] != f[1] and z == a, (a, f, g, z))
+        pg.click('#breathe')
     pg.click('#mvn')
     check('where a tap does nothing', pg.is_visible('#step'))
     pg.click('#menu')
