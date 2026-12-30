@@ -126,7 +126,7 @@ const STEPS=[
 ["breath-arms",7,1,"Breath arms","The in-breath floats the arms up; the out-breath lets them sink. Let the breath do it, so the arms are never placed."],
 ["upward-salute",7,1,"Upward Salute","Let a breath in lift your arms, and then your heels. Let the breath out bring you down again."],
 ["palm-tree",7,1,"Palm Tree","Clasp your hands above your head and sway slowly from side to side, feet together."],
-["bee-breath",7,1,"Bee Breath","Sit, close your ears softly with your fingers, and hum on each breath out. Listen until the hum has quite gone."],
+["bee-breath",7,1,"Bee Breath","Sit, and close your ears softly with your thumbs. Rest your fingers over your closed eyes, light as a bee. Hum on each breath out, and listen until it has quite gone."],
 ["stand-to-speak",7,1,"Stand to speak","Sit in silence. If words come, wait to see whether they’re for you or for everyone. If they won’t leave you alone, stand, say them simply, and sit down.","q"],
 ["down-up-up",7,2,"Down, up, up","Sink into a bent knee on one, then rise through two and three. Change sides and go again."],
 ["crescent",7,2,"Crescent","A light step forward with both arms rising; leave as soon as you land."],

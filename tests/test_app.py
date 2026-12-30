@@ -69,6 +69,7 @@ with sync_playwright() as p:
     check('yoga, India, Egypt and Arabic scholars are credited', all(w in t for w in ('58 are yoga poses', 'India', 'Egypt', 'Arabic')))
     check('Lord of the Dance names Nataraja', pg.evaluate("STEPS.find(s=>s.id==='lord-of-the-dance')[Object.keys(STEPS[0]).find(k=>typeof STEPS.find(s=>s.id==='lord-of-the-dance')[k]==='string'&&STEPS.find(s=>s.id==='lord-of-the-dance')[k].includes('Nataraja'))]") is not None)
     pg.evaluate("document.getElementById('sheet').close()")
+    check('Bee Breath covers the eyes, and nothing else does', pg.evaluate("['bee-breath','mountain'].map(i=>{const b=STEPS.find(s=>s.id===i);return Troupe.pose(b,b.hue,.5,true).every(q=>q.veil===1)})+''") == 'true,false')
     check('and is hidden from behind', pg.evaluate(look + "('#6d4530',Math.PI)") == 0)
     pg.evaluate("document.getElementById('again').click()")
     check('two faeries to begin with', pg.evaluate("Game.on('partner')&&Game.Z.who.faerie"))
