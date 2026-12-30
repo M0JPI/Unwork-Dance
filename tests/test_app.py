@@ -114,6 +114,13 @@ with sync_playwright() as p:
     pg.evaluate("Game.Z.course=.9999;Game.opened(0)")
     pg.wait_for_timeout(900)
     check('the colours go round on their own', pg.evaluate('Game.Z.gate===0&&Game.stage()===0'))
+    pg.evaluate("Game.gate(7);Game.Z.course=.6")
+    pg.evaluate("document.getElementById('again').click()")
+    check('Begin again goes to Calcination and Nigredo', pg.evaluate("Game.Z.gate===0&&Game.stage()===0&&Game.Z.course<.01&&Math.abs(Game.opened())<.01") and pg.inner_text('#gn') == 'Calcination')
+    pg.evaluate("App.letGo()")
+    pg.wait_for_timeout(300)
+    check('and Let go carries on from there', pg.evaluate("Game.Z.gate===0&&Game.stage()===0&&Game.opened()<.02"))
+    pg.evaluate("App.takeBack()")
     pg.evaluate("Game.gate(5)")
     check('a gate you choose stays longer', pg.evaluate('Game.opened()<-.3'))
     # step through it as the game does: every gate meets every colour, about equally, in four times round the wheel
