@@ -392,6 +392,36 @@ with sync_playwright() as p:
             check('beside an open dance box on a phone, the small dancer has a fair size', hits[2][0] >= 80, hits)
         check(f'the small dancer covers nothing at {w} by {h}', not any(x[1] or x[0] < 50 for x in hits), hits)
         c2.close()
+    # the screen is kept on while the app is in view, and not once the sitting is closed
+    c2 = b.new_context(viewport={'width': 360, 'height': 753})
+    c2.add_init_script("""window.LOCKS=[];window.AWAY=false;Object.defineProperty(document,'hidden',{get:()=>AWAY});
+      Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{if(AWAY)throw Error('away');const l=new EventTarget();l.on=true;l.release=async()=>{if(l.on){l.on=false;l.dispatchEvent(new Event('release'))}};LOCKS.push(l);return l}}})""")
+    fp = c2.new_page()
+    fp.goto(URL)
+    held = lambda: (fp.wait_for_timeout(200), fp.evaluate('LOCKS.filter(l=>l.on).length'))[1]
+    away = lambda v: fp.evaluate(f"AWAY={v};if(AWAY)LOCKS.forEach(l=>l.release());document.dispatchEvent(new Event('visibilitychange'))")
+    got = [held()]
+    fp.click('#let')
+    got.append(held())
+    fp.click('#let')
+    got.append(held())
+    away('true')
+    got.append(held())
+    away('false')
+    got.append(held())
+    fp.evaluate('LOCKS.forEach(l=>l.release())')  # the device takes it back
+    got.append(held())
+    fp.mouse.click(180, 300)
+    got.append(held())
+    fp.click('#menu')
+    fp.click('#shake')
+    got.append(held())
+    fp.wait_for_timeout(2600)
+    fp.click('#reopen')
+    fp.wait_for_timeout(1400)
+    got.append(held())
+    check('the screen stays on while the app is in view, until the sitting is closed', got == [1, 1, 1, 0, 1, 0, 1, 0, 1], got)
+    c2.close()
     # the middle size can have the wheel or not, and remembers which, on its own
     mp = b.new_context(viewport={'width': 360, 'height': 780}).new_page()
     mp.goto(URL)
