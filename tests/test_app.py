@@ -236,6 +236,33 @@ with sync_playwright() as p:
     pg.click('#next')
     check('touching it takes it back', pg.evaluate('!App.state().god'))
     check('and the dance box comes back to its place', pg.is_visible('#step') and pg.evaluate("document.querySelector('#play .now').nextElementSibling.id==='step'"))
+    # full screen: the words under the wheel show and hide the dance box, and nothing covers anything
+    for w, h in ((360, 780), (412, 915), (1366, 768), (780, 360)):
+        fp = b.new_context(viewport={'width': w, 'height': h}).new_page()
+        fp.goto(URL)
+        fp.wait_for_timeout(700)
+        fp.click('#let')
+        fp.click('#full')
+        fp.wait_for_timeout(400)
+        bad = []
+        for full in (0, 1):
+            fp.evaluate(f'Game.Z.full={"true" if full else "false"};Game.redraw()')
+            fp.wait_for_timeout(200)
+            a0 = fp.evaluate('[Game.size().cx,Game.size().cy,Game.size().R]')
+            fp.click('#cap')
+            fp.wait_for_timeout(250)
+            for n in range(12):
+                fp.evaluate('Game.turn(1)')
+                fp.wait_for_timeout(60)
+                q = fp.evaluate("(()=>{const G=Game.size(),r=i=>document.getElementById(i).getBoundingClientRect(),B=r('fsBox'),C=r('cap'),O=r('open'),X=r('fsMenu'),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;return{vis:B.height>40,name:document.getElementById('capt').textContent==='Dancing: '+document.getElementById('fsn').textContent,cover:hit(B,C)||hit(B,O)||hit(B,X),wheel:document.body.classList.contains('land')?G.cx+G.R>B.left+1:G.cy+G.R>B.top+14,cut:B.top<0||B.bottom>innerHeight,cap:document.body.classList.contains('land')&&!G.wide&&Math.hypot(C.left-G.cx,Math.max(0,C.top-G.cy))<G.R-2,god:App.state().god}})()")
+                if not q['vis'] or not q['name'] or q['cover'] or q['wheel'] or q['cut'] or q['cap'] or not q['god']:
+                    bad.append((full, n, q))
+            fp.click('#cap' if full else '#fsBox')
+            fp.wait_for_timeout(250)
+            if fp.is_visible('#fsBox') or fp.evaluate('[Game.size().cx,Game.size().cy,Game.size().R]') != a0:
+                bad.append((full, 'did not go back'))
+        check(f'the dance box shows and hides in full screen at {w} by {h}', not bad, bad[:2])
+        fp.close()
     # the middle size can have the wheel or not, and remembers which, on its own
     mp = b.new_context(viewport={'width': 360, 'height': 780}).new_page()
     mp.goto(URL)
