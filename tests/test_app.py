@@ -308,6 +308,57 @@ with sync_playwright() as p:
         check(f'Laban shows, hides, survives Let go and is kept at {w} by {h}', all(got), got)
         check(f'Laban fits in full screen at {w} by {h}', not over and r1 > r0 * .97, (over, r0, r1))
         c2.close()
+    # the Easter egg: a tap near the top right of full screen shows and hides the small dancer
+    for w, h in ((360, 753), (780, 360), (1366, 768)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        fp.goto(URL)
+        fp.wait_for_timeout(700)
+        see = lambda: (fp.wait_for_timeout(350), fp.is_visible('#wee'))[1]
+        tap = lambda: fp.mouse.click(w - 85, 24)
+        kept = lambda: fp.evaluate("localStorage.getItem('unwork-dance:dancer')")
+        fold = lambda n: fp.evaluate(f'Game.Z.folds={n}')
+        fold(1)
+        fp.evaluate(f"for(const k of['pointerdown','click'])document.getElementById('cv').dispatchEvent(new PointerEvent(k,{{clientX:{w - 85},clientY:24,bubbles:true}}))")
+        got = [not see(), kept() is None]
+        fp.click('#let')
+        fp.click('#full')
+        got += [not see()]
+        fold(3)
+        got += [see(), kept() == 'shown', fp.evaluate('App.state().god')]
+        inks = fp.evaluate("(()=>{const c=document.getElementById('wee'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>99;return n/(c.width*c.height)})()")
+        got.append(inks > .02)
+        fold(1)
+        got.append(see())
+        tap()
+        got += [not see(), kept() == 'hidden', fp.evaluate('App.state().god')]
+        fold(5)
+        got.append(not see())
+        fp.reload()
+        fp.wait_for_timeout(700)
+        fold(5)
+        fp.click('#full')
+        got.append(not see())
+        tap()
+        got.append(see())
+        fp.click('#fsMenu')
+        got.append(not see())
+        fp.reload()
+        fp.wait_for_timeout(700)
+        fold(1)
+        fp.click('#full')
+        got.append(see())
+        check(f'the small dancer comes and goes, and is remembered, at {w} by {h}', all(got), got)
+        hits = []
+        for box in (0, 1):
+            if box:
+                fp.click('#cap')
+            for full in ('false', 'true'):
+                fp.evaluate(f'Game.Z.full={full};Game.redraw()')
+                fp.wait_for_timeout(400)
+                hits.append(fp.evaluate("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(),W=r('wee'),G=Game.size(),h=a=>W.width&&a.height&&W.left<a.right&&a.left<W.right&&W.top<a.bottom&&a.top<W.bottom;const x=Math.max(0,G.cx-W.right+3),y=Math.max(0,G.cy-W.bottom+3);return[Math.round(W.width),!!(h(r('fsMenu'))||h(r('fsBox'))||h(r('cap'))||G.round&&Math.hypot(x,y)<G.R)]})()"))
+        check(f'the small dancer covers nothing at {w} by {h}', not any(x[1] or x[0] < 50 for x in hits), hits)
+        c2.close()
     # the middle size can have the wheel or not, and remembers which, on its own
     mp = b.new_context(viewport={'width': 360, 'height': 780}).new_page()
     mp.goto(URL)
