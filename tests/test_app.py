@@ -315,41 +315,61 @@ with sync_playwright() as p:
         fp.goto(URL)
         fp.wait_for_timeout(700)
         see = lambda: (fp.wait_for_timeout(350), fp.is_visible('#wee'))[1]
-        tap = lambda: fp.mouse.click(w - 85, 24)
-        kept = lambda: fp.evaluate("localStorage.getItem('unwork-dance:dancer')")
+        tap = lambda x=w - 85: fp.mouse.click(x, 24)
+        kept = lambda k: fp.evaluate(f"localStorage.getItem('unwork-dance:dancer-{k}')")
         fold = lambda n: fp.evaluate(f'Game.Z.folds={n}')
         fold(1)
         fp.evaluate(f"for(const k of['pointerdown','click'])document.getElementById('cv').dispatchEvent(new PointerEvent(k,{{clientX:{w - 85},clientY:24,bubbles:true}}))")
-        got = [not see(), kept() is None]
+        got = [not see(), kept('one') is None]
         fp.click('#let')
         fp.click('#full')
-        got += [not see()]
+        got.append(not see())
         fold(3)
-        got += [see(), kept() == 'shown', fp.evaluate('App.state().god')]
+        got += [see(), kept('many') is None]
         inks = fp.evaluate("(()=>{const c=document.getElementById('wee'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>99;return n/(c.width*c.height)})()")
         got.append(inks > .02)
         fold(1)
-        got.append(see())
-        tap()
-        got += [not see(), kept() == 'hidden', fp.evaluate('App.state().god')]
-        fold(5)
         got.append(not see())
+        for x, y in ((30, w - 85), (w - 85, 30)):  # either corner shows it and hides it
+            tap(x)
+            got += [see(), kept('one') == 'shown']
+            tap(y)
+            got += [not see(), kept('one') == 'hidden']
+        fold(5)
+        got.append(see())
+        tap(30)
+        got += [not see(), kept('many') == 'hidden', fp.evaluate('App.state().god')]
+        fold(1)
+        tap()
+        got.append(see())
         fp.reload()
         fp.wait_for_timeout(700)
-        fold(5)
+        fold(1)
         fp.click('#full')
+        got.append(see())
+        fold(7)
         got.append(not see())
         tap()
         got.append(see())
         fp.click('#fsMenu')
         got.append(not see())
-        fp.reload()
-        fp.wait_for_timeout(700)
-        fold(1)
         fp.click('#full')
+        fold(1)
         got.append(see())
-        check(f'the small dancer comes and goes, and is remembered, at {w} by {h}', all(got), got)
+        check(f'the small dancer has a choice for one fold and one for several, at {w} by {h}', all(got), got)
         if w == 360:
+            fp.click('#cap')
+            fp.wait_for_timeout(1100)
+            top = lambda: fp.evaluate("(()=>{const G=Game.size(),B=document.getElementById('fsBox').getBoundingClientRect();return[Math.round(G.cy-G.R),Math.round(B.top-G.cy-G.R),document.getElementById('cv').getBoundingClientRect().top]})()")
+            low = top()
+            tap(30)
+            fp.wait_for_timeout(250)
+            mid = fp.evaluate("document.getElementById('cv').getBoundingClientRect().top")
+            fp.wait_for_timeout(1000)
+            high = top()
+            check('the wheel glides down for the small dancer, and back to the middle without it', low[1] < 14 and abs(high[0] - high[1] + 8) < 6 and mid > 5 and low[2] == high[2] == 0, (low, mid, high))
+            tap(30)
+            fp.click('#cap')
             fp.click('#fsMenu')
             fp.click('#let')
             roll = "(()=>{const n=Array(13).fill(0);for(let i=0;i<12000;i++){App.given();n[Game.Z.folds]++}return n})()"
@@ -360,7 +380,6 @@ with sync_playwright() as p:
             half = sum(many[2:]) / 12000
             check('with the small dancer showing, the glass folds half the time, 2 to 12 alike', .46 < half < .54 and all(350 < n < 760 for n in many[2:]) and sum(few[2:]) / 12000 < .12, (few, many))
             fold(1)
-            hits = []
         hits = []
         for box in (0, 1):
             if box:
