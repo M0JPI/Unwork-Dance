@@ -71,7 +71,7 @@ const DIALS=[
  ['hour','Hour','night','night again',.8,['small hours','morning, I think','the middle of it','teatime','dusk, going on stars']],
  ['focus','Focus','sharp','who cares',.0,['clear as a bell','clear enough','soft','softer','who cares?']]];
 
-const FOLDS=[[1,'One'],[2,'Two'],[3,'Three'],[5,'Five'],[7,'Seven'],[12,'Twelve']];
+const FOLDS=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'].map((n,i)=>[i+1,n]);
 const FALLS=[['none','Nothing'],['rain','Rain'],['snow','Snow'],['petal','Petals'],['gold','Gold leaf'],['feather','Down']];
 const COMPANY=[['faerie','The faeries, dancing'],['moths','Moon moths'],['raven','The raven'],['dove','A white dove'],['finch','A golden finch'],['phoenix','A phoenix'],['stag','The stag'],['toad','A toad'],['snail','A snail'],['serpent','The serpent']];
 const GLAMS=[

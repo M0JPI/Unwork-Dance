@@ -254,7 +254,7 @@ with sync_playwright() as p:
             for n in range(12):
                 fp.evaluate('Game.turn(1)')
                 fp.wait_for_timeout(60)
-                q = fp.evaluate("(()=>{const G=Game.size(),r=i=>document.getElementById(i).getBoundingClientRect(),B=r('fsBox'),C=r('cap'),O=r('open'),X=r('fsMenu'),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;return{vis:B.height>40,name:document.getElementById('capt').textContent==='Dancing: '+document.getElementById('fsn').textContent,cover:hit(B,C)||hit(B,O)||hit(B,X),wheel:document.body.classList.contains('land')?G.cx+G.R>B.left+1:G.cy+G.R>B.top+14,cut:B.top<0||B.bottom>innerHeight,cap:document.body.classList.contains('land')&&!G.wide&&Math.hypot(C.left-G.cx,Math.max(0,C.top-G.cy))<G.R-2,god:App.state().god}})()")
+                q = fp.evaluate("(()=>{const G=Game.size(),r=i=>document.getElementById(i).getBoundingClientRect(),B=r('fsBox'),C=r('cap'),O=r('open'),X=r('fsMenu'),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;return{vis:B.height>40,name:document.getElementById('capt').textContent==='Dancing now'&&document.getElementById('mapL').textContent==='Dancing: '+document.getElementById('fsn').textContent,cover:hit(B,C)||hit(B,O)||hit(B,X),wheel:document.body.classList.contains('land')?G.cx+G.R>B.left+1:G.cy+G.R>B.top+14,cut:B.top<0||B.bottom>innerHeight,cap:document.body.classList.contains('land')&&!G.wide&&Math.hypot(C.left-G.cx,Math.max(0,C.top-G.cy))<G.R-2,god:App.state().god}})()")
                 if not q['vis'] or not q['name'] or q['cover'] or q['wheel'] or q['cut'] or q['cap'] or not q['god']:
                     off.append((full, n, q))
             fp.click('#cap' if full else '#fsBox')
@@ -349,6 +349,18 @@ with sync_playwright() as p:
         fp.click('#full')
         got.append(see())
         check(f'the small dancer comes and goes, and is remembered, at {w} by {h}', all(got), got)
+        if w == 360:
+            fp.click('#fsMenu')
+            fp.click('#let')
+            roll = "(()=>{const n=Array(13).fill(0);for(let i=0;i<12000;i++){App.given();n[Game.Z.folds]++}return n})()"
+            few = fp.evaluate(roll)
+            fp.click('#full')
+            fp.wait_for_timeout(300)
+            many = fp.evaluate(roll)
+            half = sum(many[2:]) / 12000
+            check('with the small dancer showing, the glass folds half the time, 2 to 12 alike', .46 < half < .54 and all(350 < n < 760 for n in many[2:]) and sum(few[2:]) / 12000 < .12, (few, many))
+            fold(1)
+            hits = []
         hits = []
         for box in (0, 1):
             if box:
@@ -357,6 +369,8 @@ with sync_playwright() as p:
                 fp.evaluate(f'Game.Z.full={full};Game.redraw()')
                 fp.wait_for_timeout(400)
                 hits.append(fp.evaluate("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(),W=r('wee'),G=Game.size(),h=a=>W.width&&a.height&&W.left<a.right&&a.left<W.right&&W.top<a.bottom&&a.top<W.bottom;const x=Math.max(0,G.cx-W.right+3),y=Math.max(0,G.cy-W.bottom+3);return[Math.round(W.width),!!(h(r('fsMenu'))||h(r('fsBox'))||h(r('cap'))||G.round&&Math.hypot(x,y)<G.R)]})()"))
+        if h > w:
+            check('beside an open dance box on a phone, the small dancer has a fair size', hits[2][0] >= 80, hits)
         check(f'the small dancer covers nothing at {w} by {h}', not any(x[1] or x[0] < 50 for x in hits), hits)
         c2.close()
     # the middle size can have the wheel or not, and remembers which, on its own
