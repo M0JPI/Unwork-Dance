@@ -244,7 +244,7 @@ with sync_playwright() as p:
         fp.click('#let')
         fp.click('#full')
         fp.wait_for_timeout(400)
-        bad = []
+        off = []
         for full in (0, 1):
             fp.evaluate(f'Game.Z.full={"true" if full else "false"};Game.redraw()')
             fp.wait_for_timeout(200)
@@ -256,12 +256,12 @@ with sync_playwright() as p:
                 fp.wait_for_timeout(60)
                 q = fp.evaluate("(()=>{const G=Game.size(),r=i=>document.getElementById(i).getBoundingClientRect(),B=r('fsBox'),C=r('cap'),O=r('open'),X=r('fsMenu'),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;return{vis:B.height>40,name:document.getElementById('capt').textContent==='Dancing: '+document.getElementById('fsn').textContent,cover:hit(B,C)||hit(B,O)||hit(B,X),wheel:document.body.classList.contains('land')?G.cx+G.R>B.left+1:G.cy+G.R>B.top+14,cut:B.top<0||B.bottom>innerHeight,cap:document.body.classList.contains('land')&&!G.wide&&Math.hypot(C.left-G.cx,Math.max(0,C.top-G.cy))<G.R-2,god:App.state().god}})()")
                 if not q['vis'] or not q['name'] or q['cover'] or q['wheel'] or q['cut'] or q['cap'] or not q['god']:
-                    bad.append((full, n, q))
+                    off.append((full, n, q))
             fp.click('#cap' if full else '#fsBox')
             fp.wait_for_timeout(250)
             if fp.is_visible('#fsBox') or fp.evaluate('[Game.size().cx,Game.size().cy,Game.size().R]') != a0:
-                bad.append((full, 'did not go back'))
-        check(f'the dance box shows and hides in full screen at {w} by {h}', not bad, bad[:2])
+                off.append((full, 'did not go back'))
+        check(f'the dance box shows and hides in full screen at {w} by {h}', not off, off[:2])
         fp.close()
     # Laban's efforts: a choice in the menu that Let go and Begin again leave alone, and that fits
     check('every movement has a Laban effort', pg.evaluate("STEPS.every(s=>/^(-|[fgdkpwsu]+)$/.test(LABAN[s.id]))&&Object.keys(LABAN).length===STEPS.length"))
@@ -272,7 +272,16 @@ with sync_playwright() as p:
         fp.wait_for_timeout(700)
         seen = lambda i: fp.evaluate(f"document.getElementById('{i}').textContent")
         put = lambda v: (fp.click('#menu'), fp.click(f'[data-laban="{v}"]'), fp.click('#shut'))
-        got = [seen('mvl').startswith('Laban: ') and seen('mvl') == seen('fsl')]
+        got = [seen('mvl') == '' and seen('fsl') == '']
+        fp.click('#menu')
+        if h > w:
+            fp.set_viewport_size({'width': 360, 'height': 638})
+            fp.wait_for_timeout(200)
+            check('the Laban buttons show in the menu before any scrolling', fp.evaluate("(()=>{const s=document.getElementById('sheet'),b=document.querySelector('[data-laban=\"1\"]').getBoundingClientRect(),d=s.getBoundingClientRect();return s.scrollTop===0&&b.bottom<d.bottom-8})()"))
+            fp.set_viewport_size({'width': w, 'height': h})
+        fp.click('#shut')
+        put('1')
+        got.append(seen('mvl').startswith('Laban: ') and seen('mvl') == seen('fsl'))
         fp.click('#let')
         got.append(seen('mvl') != '')
         put('')
@@ -319,7 +328,7 @@ with sync_playwright() as p:
         mp = b.new_context(viewport={'width': w, 'height': h}).new_page()
         mp.goto(URL)
         mp.wait_for_timeout(600)
-        bad = []
+        off = []
         for way in ('wheel', 'middle', 'let go'):
             if way == 'middle':
                 mp.click('#breathe')
@@ -335,12 +344,12 @@ with sync_playwright() as p:
                 for q in (.68, .75, .8):
                     x, y = mp.evaluate(f"(()=>{{const G=Game.size(),c=document.getElementById('cv').getBoundingClientRect(),a={a}*Math.PI/180;return[c.left+G.cx+Math.sin(a)*G.R*{q},c.top+G.cy-Math.cos(a)*G.R*{q}]}})()")
                     if mp.evaluate(f"document.elementFromPoint({x},{y})?.id") != 'cv':
-                        bad.append((way, a, q, 'covered'))
+                        off.append((way, a, q, 'covered'))
                 x, y = mp.evaluate(f"(()=>{{const G=Game.size(),c=document.getElementById('cv').getBoundingClientRect(),a={a}*Math.PI/180;return[c.left+G.cx+Math.sin(a)*G.R*.75,c.top+G.cy-Math.cos(a)*G.R*.75]}})()")
                 mp.mouse.click(x, y)
                 if mp.evaluate('Game.stage()') != i:
-                    bad.append((way, a, 'not chosen'))
-        check(f'every colour can be tapped at {w} by {h}', not bad, bad[:6])
+                    off.append((way, a, 'not chosen'))
+        check(f'every colour can be tapped at {w} by {h}', not off, off[:6])
         mp.close()
     # full screen, from each size and back, with the resize arriving before or after the change
     look = "(()=>{const G=Game.size();return[document.getElementById('stage').clientHeight,G.round,!!G.wide]})()"
