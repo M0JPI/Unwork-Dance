@@ -18,7 +18,7 @@ It runs in the browser as it is. To keep it on your phone like any other app:
 
 New versions arrive by themselves. To fetch one straight away, tap **☰**, then **Reload the app**, under Credits.
 
-The link works once GitHub Pages is switched on: **Settings**, then **Pages**, **Deploy from a branch**, `main` and `/ (root)`.
+GitHub Pages serves it from `main` and `/ (root)`, and rebuilds it after every push.
 
 ## Changing it
 
@@ -38,4 +38,4 @@ To try a change, run `python3 -m http.server` in this folder and open `http://lo
 
 ## Credits
 
-The twelve gates are George Ripley's (*The Compound of Alchemy*, 1471). The four colours are older: they come from alchemists writing in Greek, many of them in Egypt, among them Maria, who was Jewish, and Zosimos. Much of the craft, and the word “alchemy” itself, reached England through Arabic scholars. They’re the colours of what’s in a flask, never of people. Of the 179 movements, 58 are yoga poses, or grew from them. Yoga comes from India and the wider South Asia, where it’s a spiritual path and much more than poses. This game borrows only the shapes, with thanks. Matching dance movements to them is this game's own idea, not an old tradition. "Live adventurously" comes from the Quaker *Advices and Queries*. Fonts: Gelasio and Carlito, both under the SIL Open Font License. Drafted with AI assistance (Claude, Anthropic).
+The twelve gates are George Ripley's (*The Compound of Alchemy*, 1471). The four colours are older: they come from alchemists writing in Greek, many of them in Egypt, among them Maria, who was Jewish, and Zosimos. Much of the craft, and the word “alchemy” itself, reached England through Arabic scholars. They’re the colours of what’s in a flask, not people. Of the 179 movements, 58 are yoga poses, or grew from them. Yoga comes from India and the wider South Asia, where it’s a spiritual path and much more than poses. This game borrows only the shapes, with thanks. Matching dance movements to them is this game's own idea, not an old tradition. "Live adventurously" comes from the Quaker *Advices and Queries*. Fonts: Gelasio and Carlito, both under the SIL Open Font License. Drafted with AI assistance (Claude, Anthropic).
