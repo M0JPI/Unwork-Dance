@@ -108,8 +108,17 @@ with sync_playwright() as p:
     check('with the gate, the button and the name of the dance in sight on a phone', mo.evaluate("(p=>['#opus h2','#opus .olet','#oway h3'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.top>=p.top&&r.bottom<=p.bottom}))(document.getElementById('panel').getBoundingClientRect())"))
     mo.evaluate('App.given();App.given()')
     check('and the next gate has its own', mo.evaluate('Opus.state().gate') == 10 and mo.evaluate(way))
+    ink = "k=>[...document.querySelectorAll('.leaf.l g[data-gate]')].map(g=>g.querySelectorAll('path[stroke]')[k].getAttribute('fill'))"
+    page = mo.evaluate("ORDERS.find(o=>o.id===Opus.state().order).at.map(f=>FEELS[f][2])")
+    rings = []
+    for g in mo.evaluate('GLAMS.map(g=>g.id)'):
+        mo.evaluate(f"Game.Z.glam='{g}';Opus.show()")
+        rings.append(mo.evaluate(ink, 1)[0])
+        check(f'let go, the gates take {g}, and the feelings keep the colours of the page', mo.evaluate("(r=>r===`rgb(${GLAMS.find(g=>g.id===Game.Z.glam).ring})`)(" + repr(rings[-1]) + ")") and mo.evaluate(ink, 0) == page)
+    check('each glamour has its own ring', len(set(rings)) == 6, rings)
     mo.evaluate('Opus.go(9)')
     mo.click('#opus .olet')
+    check('back in control, the gates are as on the page', mo.evaluate(ink, 1)[0] == '#1a1348' and mo.evaluate(ink, 0) == page)
     check('the same button takes it back', mo.evaluate("!App.state().god&&Opus.state().gate===9") and mo.inner_text('#opus .olet') == 'Let go')
     mo.click('header [data-tab=cabinet]')
     mo.click('#let')
