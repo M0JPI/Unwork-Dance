@@ -625,6 +625,60 @@ with sync_playwright() as p:
             check('beside an open dance box on a phone, the small dancer has a fair size', hits[2][0] >= 80, hits)
         check(f'the small dancer covers nothing at {w} by {h}', not any(x[1] or x[0] < 50 for x in hits), hits)
         c2.close()
+    # the Easter egg in Opus: a tap above Next gate shows and hides the small dancer
+    for w, h in ((360, 638), (360, 753), (780, 330), (1366, 664)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        broke = []
+        fp.on('pageerror', lambda e: broke.append(str(e)))
+        fp.goto(URL)
+        fp.click('header [data-tab=opus]')
+        fp.wait_for_timeout(1500)
+        fp.evaluate('Opus.go(0)')
+        small = w < 1000
+        see = lambda: (fp.wait_for_timeout(200), fp.evaluate("(()=>{const c=document.getElementById('ofae');if(!c)return'';const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>99;return n/(c.width*c.height)>.02?c.parentElement.id||'head':'blank'})()"))[1]
+        def tap(sel='.ogo .on', dx=-20, dy=-20):
+            fp.evaluate("s=>{const e=document.querySelector(s);if(e&&s!=='.ogo .on')e.scrollIntoView({block:'end'})}", sel)
+            r = fp.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}", sel)
+            fp.mouse.click(r[2] + dx, r[1] + dy if sel == '.ogo .on' else (r[1] + r[3]) / 2)
+        got = [see() == '']
+        fp.mouse.click(*fp.evaluate("(()=>{const r=document.querySelector('.ohead').getBoundingClientRect();return[r.left+20,r.top+30]})()"))
+        got.append(see() == '')  # the words on the left do nothing
+        tap()
+        got += [see() == 'head', fp.evaluate("localStorage.getItem('unwork-dance:dancer-opus')") == 'shown', not fp.evaluate('App.state().god')]
+        got.append(fp.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),c=q('#ofae'),n=q('.ogo .on');return c.right<=n.right+1&&c.left>=n.left&&c.bottom<=n.top})()"))
+        got.append(fp.evaluate("ORDERS.flatMap(o=>{document.querySelector(`[data-order=${o.id}]`).click();return GATES.map((g,i)=>{Opus.go(i);return document.querySelector('.ogo').getBoundingClientRect().bottom<=innerHeight})}).every(Boolean)"))
+        was = fp.evaluate('Troupe.now().step.id')
+        fp.click('#opus .olet')
+        got += [see() == ('oway' if small else 'head'), fp.evaluate('Troupe.now().step.id') == was]
+        if small:
+            got.append(fp.evaluate("(()=>{const q=i=>document.getElementById(i).getBoundingClientRect(),c=q('ofae'),b=q('oway');return c.left>=b.left+b.width/2-1&&c.right<b.right})()"))
+            box = "document.getElementById(innerWidth>600?'side':'panel')"
+            got.append(fp.evaluate("()=>STEPS.filter(s=>{const c=document.getElementById('oway'),q=c.querySelectorAll('p');c.querySelector('h3').textContent=s.name;q[1].textContent=s.text;Opus.settle();const r=c.getBoundingClientRect(),p=" + box + ".getBoundingClientRect();return Math.abs(p.bottom-r.bottom-6)>2||r.top<p.top}).map(s=>s.name)") == [])
+            tap('#oway')
+            got += [see() == '', fp.is_visible('#oway'), fp.evaluate('App.state().god')]
+            tap('#oway')
+            got += [see() == 'oway', fp.evaluate('App.state().god')]
+            fp.set_viewport_size({'width': h + 120 if h < w else 780, 'height': 330} if h > w else {'width': 360, 'height': 638})
+            fp.wait_for_timeout(300)
+            got.append(see() == 'oway')
+            fp.set_viewport_size({'width': w, 'height': h})
+            fp.wait_for_timeout(300)
+        else:
+            tap()
+            got += [see() == '', fp.evaluate('App.state().god')]
+            tap()
+            got.append(see() == 'head')
+        fp.evaluate('App.given();App.given()')
+        got.append(see() == ('oway' if small else 'head'))
+        fp.evaluate('App.takeBack();Opus.go(12)')
+        got.append(see() == '')
+        fp.reload()
+        fp.click('header [data-tab=opus]')
+        fp.evaluate('Opus.go(3)')
+        got.append(see() == 'head')
+        check(f'the small dancer in Opus, above Next gate or in half the dance box, at {w} by {h}', all(got) and not broke, (got, broke))
+        c2.close()
     # the screen is kept on while the app is in view, and not once the sitting is closed
     c2 = b.new_context(viewport={'width': 360, 'height': 753})
     c2.add_init_script("""window.LOCKS=[];window.AWAY=false;Object.defineProperty(document,'hidden',{get:()=>AWAY});

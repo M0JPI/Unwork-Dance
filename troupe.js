@@ -23,4 +23,6 @@ function update(dt,speed,gate,hue,two,home){let why=!cur||cur.gate!==gate||cur.h
   const v=dt*speed*TEMPO[hue];cur.t+=v;cur.age+=dt*Math.min(1,speed);k=Math.min(1,k+dt/1.3);const now=shot(),e=k*k*(3-2*k);out=k<1&&from?now.map((n,i)=>({...n,veil:from[i]?(from[i].veil||0)*(1-e)+(n.veil||0)*e:n.veil,J:from[i]?blend(from[i].J,n.J,e):n.J,fade:from[i]?1:e})):now;return out}
 // one still picture of a movement, for thumbnails and print
 function pose(step,hue,u,two=true){pair=two;cur={step,gate:step.gate,hue,t:u*M[step.id].d,age:0,len:99};k=1;return out=shot()}
-return{pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();
+// a movement borrowed for one drawing, leaving their own dance as it was
+function lend(step,t,fn){const was=[cur,out,from,k,pair];pair=true;cur={step,gate:step.gate,hue:step.hue,t:t*TEMPO[step.hue],age:0,len:99};from=null;k=1;out=shot();fn();[cur,out,from,k,pair]=was}
+return{lend,pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();

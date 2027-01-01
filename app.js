@@ -1,5 +1,5 @@
 // The panels, the levers, letting go, and starting up
-const VERSION='2.31';
+const VERSION='2.32';
 const App=(()=>{const $=i=>document.getElementById(i),Z=Game.Z,pick=a=>a[Math.random()*a.length|0],esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let word=HANDS[0],god=false,tt=0,manner={},brew=[],lastSaid='',hold=[];
 const cap=s=>s[0].toUpperCase()+s.slice(1),fill=s=>s.replace('{W}',cap(word)).replace('{w}',word);
@@ -24,7 +24,7 @@ function play(){$('play').innerHTML=`<div class="now"><canvas id="live" aria-hid
  thumbs()}
 function thumbs(){for(const b of $('play').querySelectorAll('[data-world]')){const c=b.firstElementChild,id=b.dataset.world;if(!c.clientWidth)continue;const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d'),im=Art.IMG[id];if(im){const go=()=>{const k=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight);x.drawImage(im,(c.width-im.naturalWidth*k)/2,(c.height-im.naturalHeight*k)*.4,im.naturalWidth*k,im.naturalHeight*k)};im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})}else{x.scale(d,d);x.translate(w/2,h/2);Art.world(x,id,w,h,h/2,4,d)}}Art.forget()}
 // the little faerie beside the name of the gate
-let shown=0;function live(now){requestAnimationFrame(live);if(document.hidden||Game.drawn()<shown+2)return;shown=Game.drawn();const c=$('live');if(c&&c.clientWidth)dancer(c,now);if(weeOn()!==!!Z.wee){Z.slide=true;refit()}if(Z.wee)weeRoom(dancer,now)}
+let shown=0;function live(now){requestAnimationFrame(live);if(!document.hidden&&Opus.on())Opus.fairy(dancer,now);if(document.hidden||Game.drawn()<shown+2)return;shown=Game.drawn();const c=$('live');if(c&&c.clientWidth)dancer(c,now);if(weeOn()!==!!Z.wee){Z.slide=true;refit()}if(Z.wee)weeRoom(dancer,now)}
 function dancer(c,now){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const all=Troupe.list(),n=Troupe.now();if(!n)return;const two=M[n.step.id].figs&&all.length>1,list=two?all:[all[0]],q=list[0],A=STAGES[n.hue],e=Math.min(1,h/140),k=Math.min((h-22*e)/114,(w-6)/(two?150:124));x.translate(w/2,h-13*e);x.scale(k,-k);if(!two)x.translate(-q.x,-q.y);Art.troupe(x,list,{t:now/1000,wing:Game.wear().wing,dress:Game.wear().dress,mark:A.lite,frock:Game.on('frock')?1:0,frocks:Z.flag>=0?FLAGS[Z.flag][1].slice(0,6):Game.wear().dress})}
 // an Easter egg, with no hint on screen: in Play and the Cabinet, in full screen or not, a tap near the top left shows or hides the small dancer there. One fold in the glass and several have a choice each, and both are kept. At first it shows only with several, which hide the faeries
 const wee={one:false,many:true},weeKey=()=>Z.folds>1?'many':'one',weeOn=()=>!Opus.on()&&wee[weeKey()];function setWee(v){const k=weeKey();wee[k]=v;try{localStorage.setItem('unwork-dance:dancer-'+k,v?'shown':'hidden')}catch{}Z.slide=true;refit()}
