@@ -603,6 +603,7 @@ with sync_playwright() as p:
         spot = "(()=>{const r=document.getElementById('cv').getBoundingClientRect(),G=Game.size();return[r.left+G.cx,r.top+G.cy,G.R]})()"
         value = "[...document.querySelectorAll('#doors [data-value]')].map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})"
         mid = "(()=>{const r=document.getElementById('stage').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()"
+        doors = "(e=>[e.offsetWidth,e.offsetHeight])(document.querySelector('.leaf'))"
         press = lambda k: fp.evaluate(f"document.querySelector('header [data-tab={k}]').click()")
         near = lambda a, c, by=3: all(abs(x - y) <= by for x, y in zip(a, c))
         got = []
@@ -620,11 +621,14 @@ with sync_playwright() as p:
                 if fp.evaluate("document.body.classList.contains('moving')"):
                     seen.append(near(a, fp.evaluate(spot), .6))
             got.append((box, wee, let, 'two equal doors, half the wheel each', fp.evaluate("(()=>{const[l,r]=[...document.querySelectorAll('.leaf')].map(e=>e.offsetWidth);return!document.body.classList.contains('still')||Math.abs(l-r)<3&&Math.abs(l-Game.size().R/.964)<3})()")))
+            size = fp.evaluate(doors)
             met = fp.evaluate(f"(()=>{{const l=[...document.querySelectorAll('.leaf')],t=l.map(e=>e.style.transition);l.forEach(e=>e.style.transition='none');const v={value};l.forEach((e,i)=>e.style.transition=t[i]);return v}})()") if fp.evaluate("document.body.classList.contains('still')") else []
             got.append((box, wee, let, 'still', len(seen) > 1 and all(seen)))
             got.append((box, wee, let, 'the doors meet on the wheel', not met or all(near(a, m) for m in met)))
             fp.wait_for_timeout(1900)
             m = fp.evaluate(mid)
+            rest = fp.evaluate(doors)
+            got.append((box, wee, let, 'the doors are square, and keep their size', size, rest, not met or abs(rest[0] * 2 - rest[1]) < 2 and all(abs(x - y) <= y * .03 + 1 for x, y in zip(size, rest))))
             got.append((box, wee, let, 'then it is in its place, with the words', all(near(m, v) for v in fp.evaluate(value)) and fp.is_visible('#opus .ogo .on') and not fp.evaluate("document.querySelectorAll('.still,.glide,.leaf[style],.leaf svg[style]').length")))
             press('play')
             fp.wait_for_timeout(250)
