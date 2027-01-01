@@ -84,6 +84,8 @@ form{display:flex;gap:8px}input[type=text]{flex:1;min-height:48px;border:0;borde
 .card{background:#33264a;border-radius:14px;padding:12px 15px 14px;margin-top:12px}.card h3{margin:0 0 4px}#step{padding:9px 14px 11px}#given #step{cursor:pointer;-webkit-tap-highlight-color:transparent}#step #mvk{line-height:1.2}#step p{line-height:1.38}.card p+p{margin-top:6px}.lab{color:var(--gold)}.lab:empty{display:none}
 .knob{display:flex;gap:18px;align-items:center}.knob button{width:92px;height:92px;border-radius:46px;flex:none;background:radial-gradient(circle at 36% 30%,#6d5480,#33224a 72%);box-shadow:0 0 0 4px #120a18,0 0 0 6px var(--line);position:relative;transition:transform .5s}.knob button::after{content:'';position:absolute;left:42px;top:8px;width:8px;height:26px;border-radius:4px;background:var(--gold)}
 .credit{margin-top:26px;font-size:15px;color:var(--soft)}
+/* a plain dark veil while the app loads or wakes, which lifts once everything is drawn (dusk in app.js). If that never comes, it lifts by itself */
+#dusk{position:fixed;inset:0;z-index:60;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .6s}#dusk.on{opacity:1;pointer-events:auto;transition:none;animation:lift .6s 7s forwards}#dusk.on.kept{animation:none}@keyframes lift{to{opacity:0;visibility:hidden}}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:max-content;max-width:min(92vw,560px);padding:9px 15px;border-radius:12px;background:#3b2849;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;text-wrap:balance}#toast.on{opacity:1}.fs #toast{bottom:70px}.land #toast{left:auto;right:24px;transform:none;max-width:42vw}.fs.land #toast{left:50%;right:auto;transform:translateX(-50%)}
 dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:calc(100% - 20px);max-width:600px;max-height:94dvh;overflow-y:auto;padding:0 18px 24px}#sheetBody>h2{margin-top:0}#sheetBody>.lead{margin:4px 0 0;line-height:1.4}#sheetBody>h3{margin:14px 0 0}#sheetBody>.d{margin:2px 0 0}#sheetBody>.chips{margin-top:6px}dialog::backdrop{background:rgb(8 3 12/.75)}
 .top{position:sticky;top:0;display:flex;justify-content:flex-end;gap:4px;background:#221529;z-index:1;margin:0 -8px;padding:8px 0}.top button{padding:0 14px;font-weight:700;color:var(--soft)}.top #shake{border:2px solid var(--gold);border-radius:12px;color:var(--gold)}
@@ -92,6 +94,7 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 </style>
 </head>
 <body data-tab="play">
+<div id="dusk" class="on" aria-hidden="true"></div>
 <div class="app">
 <header><button data-tab="play" aria-pressed="true">Play</button><button data-tab="cabinet" aria-pressed="false">Cabinet</button><button data-tab="opus" aria-pressed="false" aria-label="Opus: the Magnum Opus">Opus</button><button id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="menu" class="ib" aria-label="About, and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <main>
