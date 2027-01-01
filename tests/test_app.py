@@ -679,6 +679,52 @@ with sync_playwright() as p:
         got.append(see() == 'head')
         check(f'the small dancer in Opus, above Next gate or in half the dance box, at {w} by {h}', all(got) and not broke, (got, broke))
         c2.close()
+    # Opus carries on with Play's movement at the same gate, and chooses for itself after that
+    c2 = b.new_context(viewport={'width': 360, 'height': 638})
+    fp = c2.new_page()
+    fp.goto(URL)
+    fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
+    fp.reload()
+    fp.wait_for_timeout(700)
+    fp.evaluate("window.lent=null;{const l=Troupe.lend;Troupe.lend=(s,t,f)=>{lent=s.id;l(s,t,f)}};0")
+    now, lent, tab = (lambda: fp.evaluate('Troupe.now().step.id')), (lambda: (fp.wait_for_timeout(150), fp.evaluate('lent'))[1]), (lambda k: (fp.click(f'header [data-tab={k}]'), fp.wait_for_timeout(1500)))
+    got = []
+    for god in (False, True):
+        if god:
+            fp.click('#let')
+            fp.wait_for_timeout(300)
+        for g in range(4):  # several, because one could match by chance
+            tab('play')
+            fp.evaluate(f'Game.Z.course={g / 4 + .05};Game.gate({g * 3})')
+            fp.wait_for_timeout(400)
+            if not god:
+                fp.evaluate(f'Opus.go({g * 3})')  # where Opus was left, with another movement
+            tab('opus')
+            a = now()
+            got.append((god, g, 'carried', lent() == a and (not god or fp.evaluate(f"document.querySelector('#oway h3').textContent===STEPS.find(s=>s.id==='{a}').name"))))
+            tab('play')
+            got.append((god, g, 'and back', now() == a))
+    tab('play')
+    fp.evaluate('Game.Z.course=.05')
+    fp.wait_for_timeout(400)
+    a = now()
+    fp.click('header [data-tab=opus]')
+    fp.evaluate('Game.Z.course=.6')  # Play is due another movement as the doors close
+    fp.wait_for_timeout(1500)
+    got.append(('held as the doors close', now() == a and lent() == a))
+    tab('play')
+    got.append(('Play goes on', now() != a))
+    tab('opus')
+    fp.evaluate('App.takeBack();Opus.go(5)')
+    got.append(('walked on', fp.evaluate('STEPS.find(s=>s.id===lent).gate') == 5 if lent() else False))
+    picks = set()
+    for _ in range(40):  # every colour's movements, not only Play's
+        fp.evaluate('Opus.go(6);Opus.go(5)')
+        fp.wait_for_timeout(50)
+        picks.add(fp.evaluate('STEPS.find(s=>s.id===lent).hue'))
+    got.append(('any colour', len(picks) > 2))
+    check("Opus carries on with Play's movement at the same gate, and then chooses for itself", all(x[-1] for x in got), got)
+    c2.close()
     # the screen is kept on while the app is in view, and not once the sitting is closed
     c2 = b.new_context(viewport={'width': 360, 'height': 753})
     c2.add_init_script("""window.LOCKS=[];window.AWAY=false;Object.defineProperty(document,'hidden',{get:()=>AWAY});

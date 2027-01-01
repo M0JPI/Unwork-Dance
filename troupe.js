@@ -2,7 +2,7 @@
 // a movement with one figure in its list is a solo
 for(const k in M)if(M[k].figs&&M[k].figs.length<2){M[k].f=M[k].figs[0].f;delete M[k].figs}
 const Troupe=(()=>{const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),PARTS=['a','b','l','r','spine'];
-let cur=null,out=[],from=null,k=1,recent=[],pair=true,tell=()=>{};
+let cur=null,out=[],from=null,k=1,recent=[],pair=true,held=false,tell=()=>{};
 const TEMPO=[.74,.9,1.14,1]; // Nigredo is slowest, Citrinitas quickest
 const place=(J,x,y,f)=>{const g=v=>[v[0]*f+x,v[1]+y],d=v=>[v[0]*f,v[1],v[2]],Q={};for(const p of PARTS)Q[p]=J[p].map(g);Q.head=g(J.head);Q.look={f:d(J.look.f),up:d(J.look.up)};return Q};
 const blend=(A,B,u)=>{const v=(p,q)=>p.map((n,i)=>n+(q[i]-n)*u),Q={};for(const p of PARTS)Q[p]=A[p].map((n,i)=>v(n,B[p][i]));Q.head=v(A.head,B.head);const un=n=>{const l=Math.hypot(...n)||1;return n.map(z=>z/l)};Q.look={f:un(v(A.look.f,B.look.f)),up:un(v(A.look.up,B.look.up))};return Q};
@@ -19,10 +19,10 @@ function shot(){const m=M[cur.step.id],u=cur.t/m.d,h=cur.hue;
   // apart and in their own time · one echoes the other · facing, in a mirror · close, as one
   const[x,lag,fa,fb]=[[34,-.5,-1,1],[27,-.11,1,1],[27,0,1,-1],[18,0,1,1]][h],w=cur.low?x*.4:x;return[at(u,-w,cur.low?-5:0,fa),at(u+lag,w,cur.low?17:0,fb)]}
 function update(dt,speed,gate,hue,two,home){let why=!cur||cur.gate!==gate||cur.hue!==hue;if(two!==pair){pair=two;if(cur){from=out;k=0;if(M[cur.step.id].figs)why=true}}
-  if(!why&&cur.age>cur.len)why=true;if(why){from=out.length?out:null;k=from?0:1;const step=choose(gate,hue,home),m=M[step.id];cur={step,gate,hue,t:0,age:0,len:lim(2.3*m.d,12,24)};tell(step,hue)}
+  if(!why&&cur.age>cur.len)why=true;if(held&&cur)why=false;/* no new movement while Opus's doors are closing, so the small dancer there has the same one */if(why){from=out.length?out:null;k=from?0:1;const step=choose(gate,hue,home),m=M[step.id];cur={step,gate,hue,t:0,age:0,len:lim(2.3*m.d,12,24)};tell(step,hue)}
   const v=dt*speed*TEMPO[hue];cur.t+=v;cur.age+=dt*Math.min(1,speed);k=Math.min(1,k+dt/1.3);const now=shot(),e=k*k*(3-2*k);out=k<1&&from?now.map((n,i)=>({...n,veil:from[i]?(from[i].veil||0)*(1-e)+(n.veil||0)*e:n.veil,J:from[i]?blend(from[i].J,n.J,e):n.J,fade:from[i]?1:e})):now;return out}
 // one still picture of a movement, for thumbnails and print
 function pose(step,hue,u,two=true){pair=two;cur={step,gate:step.gate,hue,t:u*M[step.id].d,age:0,len:99};k=1;return out=shot()}
 // a movement borrowed for one drawing, leaving their own dance as it was
 function lend(step,t,fn){const was=[cur,out,from,k,pair];pair=true;cur={step,gate:step.gate,hue:step.hue,t:t*TEMPO[step.hue],age:0,len:99};from=null;k=1;out=shot();fn();[cur,out,from,k,pair]=was}
-return{lend,pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();
+return{lend,hold(v){held=v},pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();
