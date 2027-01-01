@@ -16,7 +16,7 @@ It runs in the browser as it is. To keep it on your phone like any other app:
 - **iPhone or iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
 - **Computer:** open the link in Chrome and use the install icon in the address bar.
 
-New versions arrive by themselves. To fetch one straight away, tap **☰**, then **Reload the app**, under Credits.
+New versions arrive by themselves. To fetch one straight away, tap **☰**, then **Reload the app**, under Credits. That also clears the choices the app has kept on the device.
 
 GitHub Pages serves it from `main` and `/ (root)`, and rebuilds it after every push.
 

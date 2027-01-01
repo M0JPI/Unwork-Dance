@@ -1101,9 +1101,13 @@ with sync_playwright() as p:
     pg.reload()
     pg.wait_for_timeout(1500)
     pg.click('#menu')
+    kept = "Object.keys(localStorage).filter(k=>/^(unwork-dance|great-unwork):/.test(k)).length"
+    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
     pg.click('#reload')
     pg.wait_for_timeout(800)
     check('Reload with no connection changes nothing', 'nothing has changed' in pg.inner_text('#reloadSay') and pg.evaluate("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>20)"))
+    check('and keeps what was kept', pg.evaluate(kept) == 6, pg.evaluate(kept))
+    pg.evaluate("(()=>{localStorage.clear();localStorage.setItem('unwork-dance:word','Spirit')})()")
     pg.reload()
     pg.wait_for_timeout(1500)
     for w, h in ((800, 360), (1366, 687), (1920, 1000)):
@@ -1122,10 +1126,12 @@ with sync_playwright() as p:
     pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]),u=new URL('alchemy.js',location.href).href,t=await(await c.match(u)).text();await c.put(u,new Response(t+';window.STALE=1',{headers:{'Content-Type':'text/javascript'}}))})")
     stale = "fetch('alchemy.js').then(r=>r.text()).then(t=>t.includes('STALE'))"
     was = pg.evaluate(stale)
+    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
     pg.click('#menu')
     pg.click('#reload')
     pg.wait_for_timeout(3000)
     check('Reload replaces an old copy with the newest', was and not pg.evaluate(stale) and pg.evaluate("document.querySelectorAll('.lever').length>10&&!document.getElementById('sheet').open"))
+    check('Reload clears all this app has kept, and nothing of the other apps', pg.evaluate(kept) == 0 and pg.evaluate("localStorage.getItem('dance-wave:test')") == 'kept' and pg.evaluate("App.state().word==='Love'&&!document.body.classList.contains('laban')"), pg.evaluate('JSON.stringify(localStorage)'))
     check('and it is kept for offline again', pg.evaluate("navigator.serviceWorker.ready.then(()=>caches.keys()).then(k=>k.length===1)"))
     check('with no errors', not errors, errors[:3])
     pg = b.new_context(viewport={'width': 412, 'height': 891}, reduced_motion='reduce').new_page()
