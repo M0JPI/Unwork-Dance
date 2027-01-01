@@ -117,7 +117,7 @@ with sync_playwright() as p:
     check('and when Opus is pressed while let go', mo.evaluate(foot))
     mo.wait_for_timeout(1400)
     mo.evaluate('Opus.go(8);Opus.settle()')
-    sat = mo.evaluate("[...Array(36)].map(()=>{App.given();App.given();return " + foot + "})")
+    sat = mo.evaluate("[...Array(36)].map(()=>{Game.turn(1);return " + foot + "})")
     check('and stays there as it walks', all(sat), sat)
     ends = []
     for button, tall in (('#full', 780), ('#fsMenu', 638), ('#full', 753), ('#fsMenu', 638)):
@@ -139,7 +139,7 @@ with sync_playwright() as p:
         mo.wait_for_timeout(300)
         turns.append(mo.evaluate(low))
         turns.append(mo.evaluate(fits.replace('LOW', low)) == [])
-        mo.evaluate('App.given();App.given()')
+        mo.evaluate('Game.turn(1)')
         turns.append(mo.evaluate(low))
         mo.click('header [data-tab=play]') if tall == 330 else None
         mo.click('header [data-tab=opus]') if tall == 330 else None
@@ -163,10 +163,10 @@ with sync_playwright() as p:
     check('whichever of the 179 dances it is', not tall, tall)
     mo.evaluate("document.getElementById('panel').scrollTop=0;document.getElementById('panel').scrollTop+=400")
     y = mo.evaluate("document.getElementById('panel').scrollTop")
-    mo.evaluate('App.given();App.given()')
+    mo.evaluate('Game.turn(1)')
     check('but it leaves you be if you have scrolled away to read', y > 300 and abs(mo.evaluate("document.getElementById('panel').scrollTop") - y) < 3, y)
     mo.evaluate('Opus.go(9)')
-    mo.evaluate('App.given();App.given()')
+    mo.evaluate('Game.turn(1)')
     check('and the next gate has its own', mo.evaluate('Opus.state().gate') == 10 and mo.evaluate(way))
     ink = "k=>[...document.querySelectorAll('.leaf.l g[data-gate]')].map(g=>g.querySelectorAll('path[stroke]')[k].getAttribute('fill'))"
     page = mo.evaluate("ORDERS.find(o=>o.id===Opus.state().order).at.map(f=>FEELS[f][2])")
@@ -216,7 +216,7 @@ with sync_playwright() as p:
     mo.click('header [data-tab=opus]')
     check('and a second tap leaves it walking', mo.evaluate('App.state().god') and mo.evaluate('Opus.state().gate') == at)
     o0 = mo.evaluate('Opus.state().order')
-    trail = mo.evaluate("[...Array(24)].map(()=>{App.given();App.given();return Opus.state().gate})")
+    trail = mo.evaluate("[...Array(24)].map(()=>{Game.turn(1);return Opus.state().gate})")
     check('it walks by itself, a gate at a time, and changes the order after the twelfth', trail == [(at + 1 + i) % 12 for i in range(24)] and mo.evaluate('Opus.state().order') != o0 and mo.evaluate('Game.Z.gate===Opus.state().gate'), trail)
     mo.wait_for_timeout(1400)
     mo.evaluate("document.querySelector('.leaf.r [data-value] circle').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
@@ -538,7 +538,7 @@ with sync_playwright() as p:
             got += [fp.evaluate(line).startswith('Laban: '), fp.evaluate("(l=>l===App.labanText(STEPS.find(s=>s.name===document.querySelector('#oway h3').textContent)).replace(/<[^>]*>/g,''))(" + line + ")"), fp.inner_text('#oway h3') == name, fp.evaluate('App.state().god')]
             if w < 1000:
                 got.append(fp.evaluate('''()=>STEPS.filter(s=>{const c=document.getElementById('oway'),q=c.querySelectorAll('p');c.querySelector('h3').textContent=s.name;q[1].textContent=s.text;q[2].innerHTML=App.labanText(s);q[3].textContent=GATES[s.gate].you;Opus.settle();const r=c.getBoundingClientRect(),p=document.getElementById(innerWidth>600?'side':'panel').getBoundingClientRect();return Math.abs(p.bottom-r.bottom-6)>2||r.top<p.top||c.scrollWidth>c.clientWidth}).map(s=>s.name)''') == [])
-            fp.evaluate('App.given();App.given()')
+            fp.evaluate('Game.turn(1)')
             got.append(fp.evaluate(line) != '')
             put('')
             got.append(fp.evaluate(line) == '')
@@ -808,7 +808,7 @@ with sync_playwright() as p:
         got += [see() == 'head', fp.evaluate("localStorage.getItem('unwork-dance:dancer-opus')") == 'shown', not fp.evaluate('App.state().god')]
         got.append(fp.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),c=q('#ofae'),n=q('.ogo .on');return c.right<=n.right+1&&c.left>=n.left&&c.bottom<=n.top})()"))
         got.append(fp.evaluate("ORDERS.flatMap(o=>{document.querySelector(`[data-order=${o.id}]`).click();return GATES.map((g,i)=>{Opus.go(i);return document.querySelector('.ogo').getBoundingClientRect().bottom<=innerHeight})}).every(Boolean)"))
-        was = fp.evaluate('Troupe.now().step.id')
+        was = fp.evaluate('Opus.state().way')
         fp.click('#opus .olet')
         got += [see() == ('oway' if small else 'head'), fp.evaluate('Troupe.now().step.id') == was]
         if small:
@@ -829,7 +829,7 @@ with sync_playwright() as p:
             got += [see() == '', fp.evaluate('App.state().god')]
             tap()
             got.append(see() == 'head')
-        fp.evaluate('App.given();App.given()')
+        fp.evaluate('Game.turn(1)')
         got.append(see() == ('oway' if small else 'head'))
         fp.evaluate('App.takeBack();Opus.go(12)')
         got.append(see() == '')
@@ -846,7 +846,7 @@ with sync_playwright() as p:
     fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
     fp.reload()
     fp.wait_for_timeout(700)
-    fp.evaluate("window.lent=null;{const l=Troupe.lend;Troupe.lend=(s,...a)=>{lent=s.id;l(s,...a)}};0")
+    fp.evaluate("Object.defineProperty(window,'lent',{get:()=>Opus.state().way||null});0")
     now, lent, tab = (lambda: fp.evaluate('Troupe.now().step.id')), (lambda: (fp.wait_for_timeout(150), fp.evaluate('lent'))[1]), (lambda k: (fp.click(f'header [data-tab={k}]'), fp.wait_for_timeout(1500)))
     got = []
     for god in (False, True):
@@ -866,6 +866,7 @@ with sync_playwright() as p:
             tab('play')
             got.append((god, g, 'and back', now() == a))
             fp.evaluate("Game.Z.world='industry'")  # where they dance local movements in any colour
+    fp.evaluate('App.takeBack()')
     tab('play')
     fp.evaluate('Game.Z.course=.05')
     fp.wait_for_timeout(400)
@@ -876,6 +877,7 @@ with sync_playwright() as p:
     got.append(('held as the doors close', now() == a and lent() == a))
     tab('play')
     got.append(('and Play still has it', now() == a and fp.evaluate('Game.stage()') == 0))
+    fp.evaluate('App.letGo();Game.Z.course=.05')  # well clear of the next colour
     for god in (True, False):  # Play carries on where Opus left off
         if not god:
             fp.evaluate('App.takeBack()')
@@ -901,6 +903,47 @@ with sync_playwright() as p:
         picks.add(fp.evaluate('STEPS.find(s=>s.id===lent).hue'))
     got.append(('in the colour it has come to', picks == {fp.evaluate('Game.stage()')}))
     check("Opus carries on with Play's movement at the same gate, and then chooses for itself", all(x[-1] for x in got), got)
+    c2.close()
+    # while let go, one clock runs Play, the Cabinet and Opus: the same 36 minutes, wherever they're watched from
+    c2 = b.new_context(viewport={'width': 360, 'height': 638})
+    fp = c2.new_page()
+    broke = []
+    fp.on('pageerror', lambda e: broke.append(str(e)))
+    fp.goto(URL)
+    fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
+    fp.reload()
+    fp.wait_for_timeout(600)
+    fp.click('#again')
+    fp.click('#let')
+    fp.wait_for_timeout(4200)  # until the dials have settled
+    fp.click('header [data-tab=opus]')
+    fp.wait_for_timeout(1500)
+    r = fp.evaluate("""()=>{for(const d of DIALS)if(d[0]!=='hour')Game.Z.dial[d[0]]=d[4];Game.begin();const seen=new Set(),orders=new Set(),ages=[];const foot=()=>{const p=document.getElementById('panel').getBoundingClientRect(),c=document.getElementById('oway').getBoundingClientRect();return Math.abs(p.bottom-c.bottom-6)<2&&c.top>=p.top};let T=0,g=-1,trips=0,same=true,put=true,colour=true,age=0,was=null,moves=0;
+      while(T<9000){const q=Opus.state();if(q.gate!==g){if(g===11){trips++;if(trips===4)break}g=q.gate;seen.add(g+'-'+Game.stage());orders.add(q.order)}
+        same=same&&q.gate===Game.Z.gate&&q.way===Troupe.now().step.id&&document.querySelector('#oway h3').textContent===Troupe.now().step.name;colour=colour&&Troupe.now().hue===Game.stage();
+        if(Troupe.now()!==was){if(was)ages.push(age);was=Troupe.now();age=0;moves++;put=put&&foot()}age+=.1;T+=.1;Game.tick(.1)}
+      return{T,put,seen:seen.size,orders:orders.size,same,colour,longest:Math.max(...ages),moves}}""")
+    check('let go in Opus, the 48 gates and colours take 36 minutes, as in Play', abs(r['T'] / 60 - 36) < 1 and r['seen'] == 48, r)
+    check('with one order for each trip, and the same gate, colour and movement as the faeries', r['orders'] == 4 and r['same'] and r['colour'], r)
+    check('and another movement as often as in Play', r['longest'] < 30 and r['moves'] > 90 and r['put'], r)
+    got = []
+    for to in ('play', 'opus', 'cabinet', 'opus'):  # the clock runs on through the doors, and never goes back
+        a = fp.evaluate('[Game.Z.gate,Game.Z.course,Game.opened()]')
+        fp.click(f'header [data-tab={to}]')
+        fp.wait_for_timeout(2000)
+        z = fp.evaluate('[Game.Z.gate,Game.Z.course,Game.opened()]')
+        got.append((to, 0 < (z[1] - a[1]) % 1 < .03 and ((z[0] - a[0]) * 3 / 16 + z[2] - a[2] - (z[1] - a[1])) % 1 % 1 < 1e-6 or ((z[0] - a[0]) * 3 / 16 + z[2] - a[2] - (z[1] - a[1])) % 1 > 1 - 1e-6))
+    got.append(('the small dancer', fp.evaluate("(()=>{const c=document.getElementById('ofae'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>99;return n>200})()")))
+    was = fp.evaluate('Opus.state().way')
+    fp.evaluate('App.takeBack()')
+    a = fp.evaluate('[Game.Z.gate,Game.Z.course,Opus.state().way]')
+    fp.evaluate('for(let i=0;i<900;i++)Game.tick(.1)')
+    got.append(('in control it waits', fp.evaluate('[Game.Z.gate,Game.Z.course,Opus.state().way]') == a and a[2] == was))
+    fp.click('#opus .ogo .on')
+    way = fp.evaluate('Opus.state().way')
+    fp.click('#opus .olet')
+    got.append(('Let go carries on with the movement it has', fp.evaluate('Troupe.now().step.id') == way == fp.evaluate('Opus.state().way')))
+    check('the clock runs on from pane to pane, and waits in Opus while somebody reads', all(g[-1] for g in got) and not broke, (got, broke))
     c2.close()
     # the response that goes with Play's colour is outlined in Opus, in every order but The wheel
     c2 = b.new_context(viewport={'width': 1366, 'height': 664})
