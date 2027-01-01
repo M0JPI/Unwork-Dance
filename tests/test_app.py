@@ -686,7 +686,7 @@ with sync_playwright() as p:
     fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
     fp.reload()
     fp.wait_for_timeout(700)
-    fp.evaluate("window.lent=null;{const l=Troupe.lend;Troupe.lend=(s,t,f)=>{lent=s.id;l(s,t,f)}};0")
+    fp.evaluate("window.lent=null;{const l=Troupe.lend;Troupe.lend=(s,...a)=>{lent=s.id;l(s,...a)}};0")
     now, lent, tab = (lambda: fp.evaluate('Troupe.now().step.id')), (lambda: (fp.wait_for_timeout(150), fp.evaluate('lent'))[1]), (lambda k: (fp.click(f'header [data-tab={k}]'), fp.wait_for_timeout(1500)))
     got = []
     for god in (False, True):
@@ -699,11 +699,13 @@ with sync_playwright() as p:
             fp.wait_for_timeout(400)
             if not god:
                 fp.evaluate(f'Opus.go({g * 3})')  # where Opus was left, with another movement
+                fp.wait_for_timeout(200)
             tab('opus')
             a = now()
             got.append((god, g, 'carried', lent() == a and (not god or fp.evaluate(f"document.querySelector('#oway h3').textContent===STEPS.find(s=>s.id==='{a}').name"))))
             tab('play')
             got.append((god, g, 'and back', now() == a))
+            fp.evaluate("Game.Z.world='industry'")  # where they dance local movements in any colour
     tab('play')
     fp.evaluate('Game.Z.course=.05')
     fp.wait_for_timeout(400)
@@ -713,7 +715,22 @@ with sync_playwright() as p:
     fp.wait_for_timeout(1500)
     got.append(('held as the doors close', now() == a and lent() == a))
     tab('play')
-    got.append(('Play goes on', now() != a))
+    got.append(('and Play still has it', now() == a and fp.evaluate('Game.stage()') == 0))
+    for god in (True, False):  # Play carries on where Opus left off
+        if not god:
+            fp.evaluate('App.takeBack()')
+        for g in range(3):
+            tab('opus')
+            fp.evaluate(f'Opus.go({g * 4 + 1})')
+            a = lent()
+            lit = fp.evaluate("(()=>{document.querySelector('[data-order=rounds]').click();return[...new Set([...document.querySelectorAll('.leaf.l svg [data-hue]')].map(e=>RESPONSES.findIndex((r,k)=>[...document.querySelectorAll(`.leaf.l g[data-resp=\"${k}\"]>path:first-child`)].some(q=>q.getAttribute('d')===e.getAttribute('d')))))]})()")
+            if god:
+                fp.evaluate('Opus.state().gate') == g * 4 + 1 or got.append(('walked', False))
+            a = lent()
+            tab('play' if g else 'cabinet')
+            s = fp.evaluate(f"(s=>[s.gate===Game.Z.gate,s.hue===Game.stage(),s.hue])(STEPS.find(s=>s.id==='{a}'))")
+            got.append((god, g, 'Play goes on from Opus', now() == a and s[0] and s[1] and lit == [[1, 2, 0, 3][s[2]]]))
+    fp.click('#let') if not fp.evaluate('App.state().god') else None
     tab('opus')
     fp.evaluate('App.takeBack();Opus.go(5)')
     got.append(('walked on', fp.evaluate('STEPS.find(s=>s.id===lent).gate') == 5 if lent() else False))
@@ -724,6 +741,26 @@ with sync_playwright() as p:
         picks.add(fp.evaluate('STEPS.find(s=>s.id===lent).hue'))
     got.append(('any colour', len(picks) > 2))
     check("Opus carries on with Play's movement at the same gate, and then chooses for itself", all(x[-1] for x in got), got)
+    c2.close()
+    # the response that goes with Play's colour is outlined in Opus, in every order but The wheel
+    c2 = b.new_context(viewport={'width': 1366, 'height': 664})
+    fp = c2.new_page()
+    fp.goto(URL)
+    fp.wait_for_timeout(700)
+    got = []
+    for hue, name in enumerate(('Flight', 'Freeze', 'Fight', 'Flock')):
+        fp.click('header [data-tab=play]')
+        fp.wait_for_timeout(1500)
+        fp.evaluate(f'Game.Z.course={hue / 4 + .05}')
+        fp.click('header [data-tab=opus]')
+        fp.wait_for_timeout(1500)
+        for o in ('wheel', 'dance', 'gold', 'colours', 'rounds'):
+            fp.evaluate(f"document.querySelector('[data-order={o}]').click()")
+            n = fp.evaluate("([name])=>{const o=ORDERS.find(q=>q.id===Opus.state().order),svg=document.querySelector('.leaf.l svg'),k=RESPONSES.findIndex(r=>r[0]===name),want=svg.querySelectorAll(`g[data-resp=\"${k}\"]>path:first-child`),got=svg.querySelectorAll('[data-hue]');return[got.length,want.length,[...got].every((g,i)=>want[i]&&g.getAttribute('d')===want[i].getAttribute('d'))]}", [name])
+            got.append((name, o, n, n[0] == 0 if o == 'wheel' else n[0] == n[1] > 0 and n[2]))
+    fp.evaluate("Opus.more(1)")
+    got.append(('open', fp.locator('.leaf.l [data-hue]').count() == 0))
+    check("Opus outlines the response that goes with Play's colour, but not in The wheel", all(x[-1] for x in got), got)
     c2.close()
     # the screen is kept on while the app is in view, and not once the sitting is closed
     c2 = b.new_context(viewport={'width': 360, 'height': 753})

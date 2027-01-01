@@ -24,5 +24,7 @@ function update(dt,speed,gate,hue,two,home){let why=!cur||cur.gate!==gate||cur.h
 // one still picture of a movement, for thumbnails and print
 function pose(step,hue,u,two=true){pair=two;cur={step,gate:step.gate,hue,t:u*M[step.id].d,age:0,len:99};k=1;return out=shot()}
 // a movement borrowed for one drawing, leaving their own dance as it was
-function lend(step,t,fn){const was=[cur,out,from,k,pair];pair=true;cur={step,gate:step.gate,hue:step.hue,t:t*TEMPO[step.hue],age:0,len:99};from=null;k=1;out=shot();fn();[cur,out,from,k,pair]=was}
-return{lend,hold(v){held=v},pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();
+function lend(step,t,hue,fn){const was=[cur,out,from,k,pair];pair=true;cur={step,gate:step.gate,hue,t:t*TEMPO[hue],age:0,len:99};from=null;k=1;out=shot();fn();[cur,out,from,k,pair]=was}
+// their own dance from now on, already t seconds in: where Opus left off
+function adopt(step,t,hue){if(M[step.id].figs&&!pair)return;if(cur?.step===step){cur.age=0;return}recent.push(step.id);if(recent.length>4)recent.shift();cur={step,gate:step.gate,hue,t:t*TEMPO[hue],age:0,len:lim(2.3*M[step.id].d,12,24)};from=null;k=1;out=shot();tell(step,hue)}
+return{lend,adopt,hold(v){held=v},pose,update,list:()=>out,now:()=>cur,solid:()=>k,wide,on(f){tell=f},pair:()=>pair}})();

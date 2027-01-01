@@ -146,5 +146,6 @@ return{opened:v=>v==null?opened:opened=v,STAY,gap,drawn:()=>drawn,Z,on,stage,col
  // open partway through any gate on any trip
  join(){const u=R1()*STAY*.8;Z.gate=R1()*12|0;Z.course=(Z.gate*STAY+(R1()*4|0)/4+u)%1;opened=u},
  begin(){Z.gate=0;Z.course=0;opened=0;shapeT=0;staged();gated()},
+ /* Opus sets the colour to its movement's, and the clothes follow while the glass is still */colour(i){if(stage()===i)return;Z.course=(i+.5)/4;staged()},clothe(dt){Art.setHue(stage());dressUp(dt)},
  gate(i){Z.gate=(i+12)%12;opened=STAY-.5;shapeT=0;gated()},
  solve(){mist=1;shapeT=0},coagula(s){shape=s;shapeT=9;mist=0},knot(){knotT=0},light(){lightT=0},kettle(){kettleT=0},clear(){B.length=PL.length=LT.length=0;for(const p of M)p.see=0,p.x=null},size:()=>G}})();
