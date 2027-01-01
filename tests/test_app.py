@@ -114,6 +114,46 @@ with sync_playwright() as p:
     mo.evaluate('Opus.go(8);Opus.settle()')
     sat = mo.evaluate("[...Array(36)].map(()=>{App.given();App.given();return " + foot + "})")
     check('and stays there as it walks', all(sat), sat)
+    ends = []
+    for button, tall in (('#full', 780), ('#fsMenu', 638), ('#full', 753), ('#fsMenu', 638)):
+        mo.click(button)
+        ends.append(mo.evaluate(foot))
+        mo.wait_for_timeout(250)
+        mo.set_viewport_size({'width': 360, 'height': tall})  # the phone's bars go or come back a moment later
+        mo.wait_for_timeout(300)
+        ends.append(mo.evaluate(foot) and mo.evaluate("document.body.classList.contains('fs')") == (button == '#full'))
+    check('and going to and from full screen, before and after the screen changes size', all(ends), ends)
+    fits = '''()=>STEPS.filter(s=>{const c=document.getElementById('oway'),q=c.querySelectorAll('p');c.classList.remove('snug');c.querySelector('h3').textContent=s.name;q[1].textContent=s.text;q[2].textContent=GATES[s.gate].you;Opus.settle();return !(LOW)}).map(s=>s.name)'''
+    low = "(()=>{const p=document.getElementById('side').getBoundingClientRect(),c=document.getElementById('oway').getBoundingClientRect();return Math.abs(innerHeight-c.bottom-6)<2&&c.top>=p.top})()"
+    turns = []
+    for button, tall in ((None, 330), ('#full', 360), ('#fsMenu', 330)):
+        if button:
+            mo.click(button)
+            mo.wait_for_timeout(250)
+        mo.set_viewport_size({'width': 780, 'height': tall})
+        mo.wait_for_timeout(300)
+        turns.append(mo.evaluate(low))
+        turns.append(mo.evaluate(fits.replace('LOW', low)) == [])
+        mo.evaluate('App.given();App.given()')
+        turns.append(mo.evaluate(low))
+        mo.click('header [data-tab=play]') if tall == 330 else None
+        mo.click('header [data-tab=opus]') if tall == 330 else None
+        turns.append(mo.evaluate(low))
+    mo.evaluate("App.takeBack()")
+    mo.evaluate("Opus.go(4)")
+    mo.evaluate("document.querySelector('#opus .olet').click()")
+    turns.append(mo.evaluate(low))
+    mo.set_viewport_size({'width': 360, 'height': 638})
+    mo.wait_for_timeout(300)
+    turns.append(mo.evaluate(foot))
+    check('and sideways: turned round, in and out of full screen, with every dance, and as Let go or Opus is pressed', all(turns), turns)
+    mo.evaluate("document.getElementById('panel').scrollTop=400")
+    mo.click('#full')
+    mo.wait_for_timeout(300)
+    there = mo.evaluate(foot)
+    mo.click('#fsMenu')
+    mo.wait_for_timeout(300)
+    check('even if you had scrolled away', there and mo.evaluate(foot))
     tall = mo.evaluate('''()=>STEPS.filter(s=>{const c=document.getElementById('oway'),q=c.querySelectorAll('p');c.classList.remove('snug');c.querySelector('h3').textContent=s.name;q[1].textContent=s.text;q[2].textContent=GATES[s.gate].you;Opus.settle();return !(''' + foot + ''')}).map(s=>s.name)''')
     check('whichever of the 179 dances it is', not tall, tall)
     mo.evaluate("document.getElementById('panel').scrollTop=0;document.getElementById('panel').scrollTop+=400")

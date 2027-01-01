@@ -65,23 +65,26 @@ function words(){const q=feel(gate),r=resp(gate),on=gate>=0&&gate<12;
    +`<p class="d" style="margin-top:18px">Feelings don’t come in order, and yours may be none of these.</p><p class="d" style="margin-top:4px">If today is heavy, here are some <a class="olink" href="#ring" data-ring="">People To Ring</a>.</p>`}
 // one of the four responses, with its three feelings
 function about(){const r=RESPONSES[view],m=MORE[view],nx=(view+1)%4;return`<p class="ok">One of four responses</p><h2>${r[0]} <em style="color:${tint(r[3])}">${r[1]}</em></h2><p class="ol">${m.is}</p><div class="ogo">${back('more',-1,'Back to the gates')}${letting()}<button data-more="${nx}" class="on">Next: ${RESPONSES[nx][0]}</button></div><dl><dt>In the body, perhaps</dt><dd>${m.body}</dd><dt>What it’s for</dt><dd>${m.use}</dd><dt>When there’s too much of it</dt><dd>${m.much}</dd><dt>Things to try</dt></dl><ul>${m.go.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ok" style="margin-top:14px">Its three feelings, and the gates where they stand now</p><div class="opick">${[0,1,2].map(k=>{const f=view*3+k,g=order.at.indexOf(f);return`<button data-go="${g}" style="--c:${FEELS[f][2]}">${FEELS[f][0]}<small>${GATES[g].name}</small></button>`}).join('')}</div>`}
-function more(i){view=i;if(i>=0)Sound.bell(i*3);show();$('panel').scrollTop=0}
+function more(i){view=i;if(i>=0)Sound.bell(i*3);show();scroller().scrollTop=0}
 function show(){wheel();words()}
-function go(i){view=-1;gate=Math.max(-1,Math.min(12,i));if(gate>=0&&gate<12){Game.gate(gate);Sound.bell(gate)}show();$('panel').scrollTop=0}
-// upright on a phone, while let go, the foot of the dance box sits at the foot of the screen (John's ask)
-const gap=()=>{const c=$('oway');return c&&!document.body.classList.contains('land')?Math.round(c.getBoundingClientRect().bottom+6-$('panel').getBoundingClientRect().bottom):null};
-function settle(){const c=$('oway');/* the longest dances take smaller words, so the whole box fits */c?.classList.toggle('snug',c.offsetHeight+8>$('panel').clientHeight);const g=on()&&act.god()?gap():null;if(g)$('panel').scrollTop+=g}
+function go(i){view=-1;gate=Math.max(-1,Math.min(12,i));if(gate>=0&&gate<12){Game.gate(gate);Sound.bell(gate)}show();scroller().scrollTop=0}
+// on a phone, either way up, while let go, the foot of the dance box sits at the foot of the screen (John's ask). Sideways, the whole side scrolls, not just the panel
+const sideways=()=>document.body.classList.contains('land'),phone=()=>!sideways()||innerHeight<=520,scroller=()=>sideways()&&innerHeight<=520?$('side'):$('panel');
+const gap=()=>{const c=$('oway');return c&&phone()?Math.round(c.getBoundingClientRect().bottom+6-scroller().getBoundingClientRect().bottom):null};
+function settle(){const c=$('oway');/* the longest dances take smaller words, so the whole box fits */c?.classList.toggle('snug',phone()&&c.offsetHeight+8>scroller().clientHeight);if(!on()||!act.god()||gap()==null)return;c.style.marginTop='';scroller().scrollTop+=gap();/* a short dance on a taller screen: there's nothing to scroll, so the box moves down */const g=gap();if(g<0)c.style.marginTop=8-g+'px'}
+// to and from full screen, or turned round: the screen goes on changing size for a moment, so line it up again each time it does
+let until=0;function resettle(){until=performance.now()+1500;settle()}
 // while everything's let go, it walks by itself: a gate about every 30 seconds, then round again in the next order. It begins at the gate they're dancing
 let steps=0;function adrift(here){steps=0;view=-1;if(here&&gate>11){gate=0;onward();Game.gate(0)}else if(here&&gate>=0)Game.gate(gate);else gate=Game.Z.gate}
 const onward=()=>order=ORDERS[(ORDERS.indexOf(order)+1)%ORDERS.length];
-function walk(){if(++steps%2)return;view=-1;if(++gate>11){gate=0;onward()}Game.gate(gate);Sound.bell(gate);/* it stays there from gate to gate, unless they've scrolled away to read */const held=Math.abs(gap()??99)<4||$('panel').scrollTop<2;show();if(held)settle()}
+function walk(){if(++steps%2)return;view=-1;if(++gate>11){gate=0;onward()}Game.gate(gate);Sound.bell(gate);/* it stays there from gate to gate, unless they've scrolled away to read */const held=Math.abs(gap()??99)<4||scroller().scrollTop<2;show();if(held)settle()}
 function click(ev){const b=ev.target.closest('button,[data-ring]');if(!b)return;const d=b.dataset;if(d.ring!=null){ev.preventDefault();return act.ring()}
   /* any button here takes hold again, if it was walking by itself */if(b.className==='olet'){if(act.god())return act.takeBack();act.letGo();return}act.takeBack(false);
   if(d.order){order=ORDERS.find(o=>o.id===d.order);show();$('opus').querySelector(`[data-order=${d.order}]`).focus({preventScroll:true})}else if(d.more!=null)more(+d.more);else if(d.go!=null)go(+d.go);}
 // the lines go round the wheel where there's room for them, as on the page
 function fit(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,f=w>=860&&h>=560&&w/h>1.1;if(f===full)return;full=f;$('opus').classList.toggle('full',f);wheel()}
-function init(a){act=a;$('opus').addEventListener('click',click);$('doors').addEventListener('click',ev=>{const g=ev.target.closest('[data-gate],[data-resp],[data-value]');if(!g)return;/* Value opens the doors, and lets go of nothing that was let go */if(g.dataset.value!=null)return act.play();act.takeBack(false);g.dataset.gate!=null?go(+g.dataset.gate):more(+g.dataset.resp)});new ResizeObserver(()=>{if(on())fit()}).observe($('stage'))}
+function init(a){act=a;$('opus').addEventListener('click',click);$('doors').addEventListener('click',ev=>{const g=ev.target.closest('[data-gate],[data-resp],[data-value]');if(!g)return;/* Value opens the doors, and lets go of nothing that was let go */if(g.dataset.value!=null)return act.play();act.takeBack(false);g.dataset.gate!=null?go(+g.dataset.gate):more(+g.dataset.resp)});new ResizeObserver(()=>{if(on())fit()}).observe($('stage'));{const o=new ResizeObserver(()=>{if(performance.now()<until)settle()});o.observe($('panel'));o.observe($('side'))}}
 const on=()=>document.body.dataset.tab==='opus';
 // the doors swing to when Opus is chosen, and open again for Play or the Cabinet. Once they've met, nothing is drawn behind them
 let dt=0;function doors(shut){const d=$('doors'),b=document.body.classList,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;if(shut){fit();show()}if(shut===d.classList.contains('closed'))return;clearTimeout(dt);b.remove('shut');b.add('moving');d.classList.add('seen');d.getBoundingClientRect();d.classList.toggle('closed',shut);dt=setTimeout(()=>{b.remove('moving');b.toggle('shut',shut);if(!shut)d.classList.remove('seen')},quick?0:1300)}
-return{init,on,show,settle,go,more,doors,adrift,walk,turn:k=>go(gate+k),start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();
+return{init,on,show,settle,resettle,go,more,doors,adrift,walk,turn:k=>go(gate+k),start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();
