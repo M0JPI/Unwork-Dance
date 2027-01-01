@@ -23,7 +23,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [data-tab=play] #map{display:block}
 .small:not(.land) .maprow,.small:not(.land) #map,.small:not(.land) #foot{display:none}.small:not(.land) .ctl{padding-bottom:8px}
-.mid:not(.land) .maprow,.mid:not(.land) #map,.mid:not(.land) #foot,.mid[data-tab=cabinet]:not(.god):not(.land):not(.fs) #open,.mid:not(.land) #given>:not(#step):not(#gsay){display:none}.mid:not(.land) .ctl{padding:6px 10px}.mid:not(.land) #panel{padding:6px 12px 10px}
+.mid:not(.land) .maprow,.mid:not(.land) #map,.mid:not(.land) #foot,.mid:not(.land) #given>:not(#step):not(#gsay){display:none}.mid:not(.land) .ctl{padding:6px 10px}.mid:not(.land) #panel{padding:6px 12px 10px}
 .mid:not(.land) #given{display:flex;flex-direction:column;min-height:100%}.mid:not(.land) #play{display:flex;flex-direction:column}.mid:not(.land) .now{margin-top:14px}.mid:not(.land) .now canvas{display:none}.mid:not(.land) #step{margin:0;order:-1}.mid:not(.land) #gsay{margin:auto;padding:4px 0;text-align:center;text-wrap:balance}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1240px;margin:auto}
 header{display:flex;gap:6px;padding:6px 10px;flex:none}header button{border-radius:12px;font-weight:700;color:var(--soft);padding:0 8px}header [data-tab]{flex:1;font-size:18px;background:var(--card)}header [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -42,14 +42,21 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #panel{flex:1;overflow-y:auto;padding:12px 16px 34px}
 #side .ctl button:not(#let),#side .maprow,#side #map,#foot{transition:opacity 1.2s}.god .ctl button:not(#let),.god #foot{opacity:.3}
 /* Magnum Opus: the wheel without the glass */
-header [data-tab]{flex:1 1 auto;white-space:nowrap}@media(max-width:430px){header{gap:5px;padding:6px 8px}header [data-tab]{font-size:17px;padding:0 6px}header .ib{width:44px}}
-#owheel{display:none;position:absolute;inset:0;width:100%;height:100%;padding:4px;stroke-width:0;stroke:none;fill:none;user-select:none;-webkit-user-select:none}#owheel .b{font-weight:700}#owheel [data-gate]{cursor:pointer}[data-tab=opus] #owheel{display:block}
-[data-tab=opus] :is(#cv,#open,#breathe,#cap,#fsBox,#wee),body[data-tab=opus] #side :is(.narrow,#map.narrow){display:none!important}
+/* two painted doors, hinged at the outside. They meet down the middle of the wheel, where its quarters do */
+#doors{position:absolute;inset:0;perspective:1500px;pointer-events:none;visibility:hidden}#doors.seen{visibility:visible}.shut #doors{pointer-events:auto}
+.leaf{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:linear-gradient(#120e38,#21185c 45%,#120e38);transition:transform 1.25s cubic-bezier(.45,.05,.3,1);backface-visibility:hidden}.leaf.l{left:0;transform-origin:0 50%;transform:rotateY(-92deg)}.leaf.r{right:0;transform-origin:100% 50%;transform:rotateY(92deg)}.closed .leaf{transform:none}
+.leaf::before{content:'';position:absolute;inset:3px;border:2px solid #b98f45;border-radius:3px;pointer-events:none}.leaf.l::before{border-right-width:1px;right:0}.leaf.r::before{border-left-width:1px;left:0}/* a hinge or two */
+.leaf::after{content:'';position:absolute;top:12%;bottom:12%;width:7px;background:linear-gradient(#d9ae5c 0 34px,transparent 34px calc(100% - 34px),#d9ae5c calc(100% - 34px));border-radius:3px}.leaf.l::after{left:0}.leaf.r::after{right:0}
+.leaf svg{position:absolute;top:0;width:200%;height:100%;padding:6px;stroke-width:0;stroke:none;fill:none;user-select:none;-webkit-user-select:none}.leaf.l svg{left:0}.leaf.r svg{right:0}.leaf .b{font-weight:700}.leaf :is([data-gate],[data-resp]){cursor:pointer}
+[data-tab=opus] :is(#open,#breathe,#cap,#fsBox,#wee),.shut #cv,body[data-tab=opus] #side :is(.narrow,#map.narrow){display:none!important}
 [data-tab=opus]:not(.land) #stage{flex:none!important;height:min(100vw,100dvh - 306px)!important}[data-tab=opus].fs:not(.land) #stage{height:min(100vw,100dvh - 246px)!important}[data-tab=opus].fs #side{display:flex}
 [data-tab=opus]:not(.land) #panel{padding:6px 12px 24px}
 .ords{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px}.ords button{display:flex;flex-direction:column;justify-content:space-between;border-radius:10px;background:var(--card);font-weight:700;font-size:15px;line-height:1.05;padding:5px 3px 5px;color:var(--soft)}.ords span{margin:auto}.ords i{display:block;width:100%;height:9px;border-radius:3px;margin-top:4px;box-shadow:0 0 0 1px #ffffff40}.ords [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #opus em{font:italic 18px/1.2 Gelasio,Georgia,serif}#opus h2{font-size:25px}.ok{font-size:15px;line-height:1.3;color:var(--soft)}.ol{font-size:18px;line-height:1.25;margin-top:2px;text-wrap:balance}.ot{color:var(--gold);line-height:1.3}
 .ogo{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;margin-top:6px}.ogo.two{grid-template-columns:1fr 1fr}.ogo button{border-radius:12px;background:var(--card);font-weight:700;display:grid;place-items:center}.ogo .on,.obig{background:var(--ink)!important;color:var(--bg)}.obig{display:block;width:100%;border-radius:12px;font:700 20px/1.1 Gelasio,Georgia,serif;margin-top:8px}
+#ring{scroll-margin-top:66px}.ring{display:grid;gap:6px;margin:10px 0}.ring a{display:block;min-height:48px;padding:7px 14px 8px;border-radius:12px;background:#3b2849;text-decoration:none;line-height:1.25}.ring b{text-decoration:underline;text-underline-offset:3px}.ring small{display:block;font-size:15px;color:var(--soft)}
+.olink{color:var(--gold);text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:0 2px}#opus dl{margin:10px 0 0}#opus dt{color:var(--soft);font-size:15px;margin-top:9px}#opus dd{margin:0;line-height:1.35}#opus ul{margin:2px 0 0;padding-left:20px;line-height:1.35}#opus li{margin-top:3px}
+.opick small{display:block;font-weight:400;font-size:15px;color:var(--soft)}.opick.four{grid-template-columns:repeat(4,1fr)}.opick.four button{padding-left:12px}
 .opick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.opick button{border-radius:10px;background:var(--card);box-shadow:inset 6px 0 0 var(--c);font-weight:700;line-height:1.1;padding:4px 6px 4px 14px;text-align:left}
 .olist button{display:block;width:100%;text-align:left;padding:7px 10px 7px 16px;margin-top:6px;border-radius:10px;background:var(--card);box-shadow:inset 8px 0 0 var(--c);line-height:1.25}.olist small{display:block;font-size:15px;color:var(--soft)}.olist [aria-pressed=true]{background:#4a3560}#opus.full .olist button{display:none}
 .land .ords button{font-size:16px;min-height:58px}.land .ords{margin-bottom:12px;gap:7px}.land .ol{font-size:20px}.land #opus h2{font-size:29px}.land #opus em{font-size:21px}.land .ogo{margin-top:12px}
@@ -81,9 +88,10 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 </head>
 <body data-tab="play">
 <div class="app">
-<header><button data-tab="play" aria-pressed="true">Play</button><button data-tab="cabinet" aria-pressed="false">Cabinet</button><button data-tab="opus" aria-pressed="false">Magnum Opus</button><button id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="menu" class="ib" aria-label="About, and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+<header><button data-tab="play" aria-pressed="true">Play</button><button data-tab="cabinet" aria-pressed="false">Cabinet</button><button data-tab="opus" aria-pressed="false" aria-label="Opus: the Magnum Opus">Opus</button><button id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="menu" class="ib" aria-label="About, and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <main>
- <div id="stage"><svg id="owheel" role="img"></svg><canvas id="cv" role="img" aria-label="The glass, inside its wheel. Touch it to play. The buttons below do the same things."></canvas>
+ <div id="stage"><canvas id="cv" role="img" aria-label="The glass, inside its wheel. Touch it to play. The buttons below do the same things."></canvas>
+  <div id="doors" role="img"><div class="leaf l"><svg></svg></div><div class="leaf r"><svg></svg></div></div>
   <button id="snd" class="ib" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndx" d="M17 9l4 6M21 9l-4 6"/></svg></button>
   <button id="open" class="ib" aria-pressed="false" aria-label="Open the glass: hide the wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22"/></svg></button>
   <div class="card" id="fsBox" hidden><h3 id="fsn"></h3><p id="fst"></p><p class="lab" id="fsl"></p><p class="d" id="fsw"></p></div>

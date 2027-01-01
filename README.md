@@ -29,7 +29,7 @@ GitHub Pages serves it from `main` and `/ (root)`, and rebuilds it after every p
 | `game.js` | the glass, the wheel and how things move |
 | `sound.js` | the music, which is made up as it goes along |
 | `app.js` | the panels, and letting go |
-| `opus.js` | Magnum Opus: the feelings, the five orders, the lines and the wheel |
+| `opus.js` | Magnum Opus: the feelings, the five orders, the four responses, the lines, and the doors they’re painted on |
 | `alchemy.js` | the map: every movement's gate, colour, name and words |
 | `troupe.js` | how the faeries choose, and how the two of them dance together |
 | `icon.svg` | the icon the PNGs are made from |
