@@ -56,7 +56,9 @@ function paint(o){n=0;/* the quarters stand upright, as on the page */const A=i=
 // ---- the words
 // the same button as in Play and the Cabinet: the same name, and it works right here
 const letting=()=>`<button class="olet" aria-pressed="${act.god()}">${act.word()}</button>`,back=(k,v,l)=>`<button data-${k}="${v}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`;
-function dance(fae=''){return boxed()?`<div class="card${fae?' half':''}" id="oway">${fae}<p class="d">A way to dance it, if you like</p><h3>${way.name}</h3><p>${way.text}</p><p class="d">${GATES[gate].you}</p></div>`:''}
+// Laban's effort for it, when ☰ shows it, as in Dancing now
+const lab=()=>{const t=act.labanText(way);return t&&`<p class="lab">${t}</p>`};
+function dance(fae=''){return boxed()?`<div class="card${fae?' half':''}" id="oway">${fae}<p class="d">A way to dance it, if you like</p><h3>${way.name}</h3><p>${way.text}</p>${lab()}<p class="d">${GATES[gate].you}</p></div>`:''}
 const strip=o=>`linear-gradient(90deg,${o.at.map((f,i)=>`${FEELS[f][2]} ${i/.12}% ${(i+1)/.12}%`).join()})`;
 function words(){const q=feel(gate),r=resp(gate),on=gate>=0&&gate<12;
   const pick=`<div class="ords" role="group" aria-label="The order of the feelings">${ORDERS.map(o=>`<button data-order="${o.id}" aria-pressed="${o===order}"><span>${o.name}</span><i style="background:${strip(o)}"></i></button>`).join('')}</div>`;
@@ -75,7 +77,9 @@ const boxed=()=>way&&given===gate,where=()=>{if(carry&&gate>=0&&carry.gate!==gat
 let seen=0;const clock=now=>now/(matchMedia('(prefers-reduced-motion:reduce)').matches?3000:1000);
 function fairy(draw,now){const c=$('ofae');if(!c||!way||now<next||!c.clientWidth)return;Game.clothe(Math.min(.1,Math.max(0,now-seen)/1000));seen=now;next=now+Math.max(33,Game.gap())-4;Troupe.lend(way,clock(now),tone,()=>draw(c,now))}
 function tap(ev){if(view>=0||gate<0||gate>11||ev.target.closest('button,a')||String(getSelection()))return;const q=s=>$('opus').querySelector(s)?.getBoundingClientRect(),n=q('.ogo .on'),o=q('.ords'),b=phone()&&q('#oway'),x=ev.clientX,y=ev.clientY;
-  if(!(x>=n.left&&y>o.bottom&&y<n.top||b&&x>b.left+b.width/2&&y>=b.top&&y<=b.bottom))return;small=!small;try{localStorage.setItem(KEY,small?'shown':'hidden')}catch{}const held=Math.abs(gap()??99)<4;words();held?settle():shape()}
+  if(!(x>=n.left&&y>o.bottom&&y<n.top||b&&x>b.left+b.width/2&&y>=b.top&&y<=b.bottom))return;small=!small;try{localStorage.setItem(KEY,small?'shown':'hidden')}catch{}redo()}
+// the same page again, without moving it
+function redo(){const held=Math.abs(gap()??99)<4;words();held?settle():shape()}
 // one of the four responses, with its three feelings
 function about(){const r=RESPONSES[view],m=MORE[view],nx=(view+1)%4;return`<div class="ohead"><p class="ok">One of four responses</p><h2>${r[0]} <em style="color:${tint(r[3])}">${r[1]}</em></h2><p class="ol">${m.is}</p></div><div class="ogo">${back('more',-1,'Back to the gates')}${letting()}<button data-more="${nx}" class="on">Next: ${RESPONSES[nx][0]}</button></div><dl><dt>In the body, perhaps</dt><dd>${m.body}</dd><dt>What it’s for</dt><dd>${m.use}</dd><dt>When there’s too much of it</dt><dd>${m.much}</dd><dt>Things to try</dt></dl><ul>${m.go.map(t=>`<li>${t}</li>`).join('')}</ul><p class="ok" style="margin-top:14px">Its three feelings, and the gates where they stand now</p><div class="opick">${[0,1,2].map(k=>{const f=view*3+k,g=order.at.indexOf(f);return`<button data-go="${g}" style="--c:${FEELS[f][2]}">${FEELS[f][0]}<small>${GATES[g].name}</small></button>`}).join('')}</div>`}
 function more(i){view=i;if(i>=0)Sound.bell(i*3);show();scroller().scrollTop=0}
@@ -86,8 +90,8 @@ function go(i){view=-1;gate=Math.max(-1,Math.min(12,i));if(gate>=0&&gate<12){Gam
 // on a phone, either way up, while let go, the foot of the dance box sits at the foot of the screen (John's ask). Sideways, the whole side scrolls, not just the panel
 const sideways=()=>document.body.classList.contains('land'),phone=()=>!sideways()||innerHeight<=520,scroller=()=>sideways()&&innerHeight<=520?$('side'):$('panel');
 const gap=()=>{const c=$('oway');return c&&phone()?Math.round(c.getBoundingClientRect().bottom+6-scroller().getBoundingClientRect().bottom):null};
-/* the longest dances take smaller words, so the whole box fits. Beside the small dancer, the very longest take some of its half too */
-function shape(){const c=$('oway');if(!c)return;c.classList.remove('snug','slim');for(const k of['snug','slim'])if(phone()&&c.offsetHeight+8>scroller().clientHeight&&(k==='snug'||c.classList.contains('half')))c.classList.add(k)}
+/* the longest dances take smaller words, so the whole box fits. Beside the small dancer, the very longest take some of its half too. With Laban's line as well, the grey lines make way, or beside the dancer the words are a little smaller again */
+function shape(){const c=$('oway');if(!c)return;c.classList.remove('snug','slim','bare');for(const k of['snug','slim','bare'])if(phone()&&c.offsetHeight+8>scroller().clientHeight&&(k==='snug'||(k==='slim'?c.classList.contains('half'):c.querySelector('.lab'))))c.classList.add(k)}
 function settle(){const c=$('oway');shape();if(!on()||!act.god()||gap()==null)return;c.style.marginTop='';scroller().scrollTop+=gap();/* a short dance on a taller screen: there's nothing to scroll, so the box moves down */const g=gap();if(g<0)c.style.marginTop=8-g+'px'}
 // to and from full screen, or turned round: the screen goes on changing size for a moment, so line it up again each time it does
 let until=0;function resettle(){until=performance.now()+1500;settle()}
@@ -104,4 +108,4 @@ function init(a){act=a;try{small=localStorage.getItem(KEY)==='shown'}catch{}$('o
 const on=()=>document.body.dataset.tab==='opus';
 // the doors swing to when Opus is chosen, and open again for Play or the Cabinet. Once they've met, nothing is drawn behind them
 let dt=0;function doors(shut){const d=$('doors'),b=document.body.classList,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;if(shut){if(!d.classList.contains('closed')){carry=Troupe.now();/* it opens where Play has got to, once it's been begun */if(gate>=0&&(gate<12||Game.Z.gate<11))gate=Game.Z.gate}fit();show()}Troupe.hold(shut);if(!shut&&d.classList.contains('closed')){/* Play carries on where Opus left off: its gate, colour and movement */where();if(way){Game.colour(tone);if(Game.Z.gate!==gate)Game.gate(gate);Troupe.adopt(way,clock(performance.now()),tone)}}if(shut===d.classList.contains('closed'))return;clearTimeout(dt);b.remove('shut');b.add('moving');d.classList.add('seen');d.getBoundingClientRect();d.classList.toggle('closed',shut);dt=setTimeout(()=>{b.remove('moving');b.toggle('shut',shut);if(shut){if(way)Game.colour(tone);wheel()}if(!shut)d.classList.remove('seen')},quick?0:1300)}
-return{fairy,init,on,show,settle,resettle,go,more,doors,adrift,walk,turn:step,start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();
+return{fairy,init,on,show,redo,settle,resettle,go,more,doors,adrift,walk,turn:step,start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();

@@ -465,7 +465,7 @@ with sync_playwright() as p:
                 off.append((full, 'did not go back'))
         check(f'the dance box shows and hides in full screen at {w} by {h}', not off, off[:2])
         fp.close()
-    # Laban's efforts: a choice in the menu that Let go and Begin again leave alone, and that fits
+    # Laban's efforts: a choice in the menu that Let go leaves alone, and that Begin again and opening the app put back to hidden; and that fits
     check('every movement has a Laban effort', pg.evaluate("STEPS.every(s=>/^(-|[fgdkpwsu]+)$/.test(LABAN[s.id]))&&Object.keys(LABAN).length===STEPS.length"))
     for w, h in ((360, 753), (412, 915), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
@@ -490,12 +490,17 @@ with sync_playwright() as p:
         got += [seen('mvl') == '', fp.evaluate('App.state().god')]
         put('1')
         got += [seen('mvl') != '', fp.evaluate('App.state().god')]
-        put('')
         fp.wait_for_timeout(500)
         fp.click('#let')
+        got.append(seen('mvl') != '')
         fp.click('#again')
-        fp.click('#let')
-        got.append(seen('mvl') == '')
+        got += [seen('mvl') == '', not fp.evaluate("document.body.classList.contains('laban')")]
+        fp.click('#menu')
+        got.append(fp.get_attribute('[data-laban=""]', 'aria-pressed') == 'true')
+        fp.click('#shut')
+        put('1')
+        got.append(seen('mvl') != '')
+        fp.evaluate("localStorage.setItem('unwork-dance:laban','shown')")  # as 2.35 and before kept it
         fp.reload()
         fp.wait_for_timeout(700)
         got.append(seen('mvl') == '')
@@ -507,9 +512,37 @@ with sync_playwright() as p:
         fp.wait_for_timeout(300)
         r1 = fp.evaluate('Game.size().R')
         over = fp.evaluate("(()=>{const c=document.getElementById('fsBox');return STEPS.filter(s=>{App.boxText('fs',s,STAGES[s.hue].how);const r=c.getBoundingClientRect();return c.scrollHeight>c.clientHeight+1||r.top<0||!document.body.classList.contains('land')&&r.top<Game.size().cy+Game.size().R}).map(s=>s.id)})()")
-        check(f'Laban shows, hides, survives Let go and is kept at {w} by {h}', all(got), got)
+        check(f'Laban shows, hides, survives Let go, and is hidden again after Begin again or a reload at {w} by {h}', all(got), got)
         check(f'Laban fits in full screen at {w} by {h}', not over and r1 > r0 * .97, (over, r0, r1))
         c2.close()
+    # and in the dance box in Opus, where every dance still fits a phone, with the small dancer or not
+    for w, h in ((360, 638), (360, 753), (780, 330), (1366, 768)):
+        for small in (False, True):
+            c2 = b.new_context(viewport={'width': w, 'height': h})
+            fp = c2.new_page()
+            fp.goto(URL)
+            if small:
+                fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
+                fp.reload()
+            fp.wait_for_timeout(700)
+            fp.click('header [data-tab=opus]')
+            fp.wait_for_timeout(1500)
+            fp.evaluate('Opus.go(3)')
+            fp.click('#opus .olet')
+            line = "document.querySelector('#oway .lab')?.textContent||''"
+            put = lambda v: (fp.click('#menu'), fp.click(f'[data-laban="{v}"]'), fp.click('#shut'))
+            name = fp.inner_text('#oway h3')
+            got = [fp.evaluate(line) == '']
+            put('1')
+            got += [fp.evaluate(line).startswith('Laban: '), fp.evaluate("(l=>l===App.labanText(STEPS.find(s=>s.name===document.querySelector('#oway h3').textContent)).replace(/<[^>]*>/g,''))(" + line + ")"), fp.inner_text('#oway h3') == name, fp.evaluate('App.state().god')]
+            if w < 1000:
+                got.append(fp.evaluate('''()=>STEPS.filter(s=>{const c=document.getElementById('oway'),q=c.querySelectorAll('p');c.querySelector('h3').textContent=s.name;q[1].textContent=s.text;q[2].innerHTML=App.labanText(s);q[3].textContent=GATES[s.gate].you;Opus.settle();const r=c.getBoundingClientRect(),p=document.getElementById(innerWidth>600?'side':'panel').getBoundingClientRect();return Math.abs(p.bottom-r.bottom-6)>2||r.top<p.top||c.scrollWidth>c.clientWidth}).map(s=>s.name)''') == [])
+            fp.evaluate('App.given();App.given()')
+            got.append(fp.evaluate(line) != '')
+            put('')
+            got.append(fp.evaluate(line) == '')
+            check(f'Laban shows and hides in the Opus dance box, and fits, at {w} by {h}' + (' with the small dancer' if small else ''), all(got), got)
+            c2.close()
     # the Easter egg: in Play and the Cabinet, in full screen or not, a tap near the top left shows and hides the small dancer
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
