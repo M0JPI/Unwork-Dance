@@ -250,6 +250,18 @@ with sync_playwright() as p:
     check('the doors swing, and are out of the way once open', (mo.is_visible('.leaf.l'), mo.wait_for_timeout(1600), mo.is_visible('.leaf.l'))[::2] == (True, False))
     check('the Cabinet still has its glass', mo.is_visible('#cv') and mo.is_visible('#cabinet') and not mo.is_visible('#opus'))
     mo.close()
+    for w in (753, 780):
+        mo = b.new_context(viewport={'width': w, 'height': 360}).new_page()
+        mo.goto(URL)
+        mo.wait_for_timeout(500)
+        mo.click('#full')
+        mo.click('#cap')
+        mo.wait_for_timeout(300)
+        for shown in ('false', 'true'):
+            mo.evaluate(f'App.showLaban({shown})')
+            q = mo.evaluate('''()=>{const e=document.getElementById('fsBox');let least=99;const bad=STEPS.filter(s=>{App.boxText('fs',s,STAGES[s.hue].how);least=Math.min(least,parseFloat(e.style.fontSize));return e.scrollHeight>e.clientHeight}).map(s=>s.name),G=Game.size();return[bad,least,e.getBoundingClientRect().left>=G.cx+G.R,G.R]}''')
+            check(f'sideways in full screen at {w}, the dance box has large words, all of each dance, and room for the wheel (Laban {shown})', not q[0] and q[1] >= 16 and q[2] and q[3] > 170, q)
+        mo.close()
     sp = b.new_context().new_page()
     sp.goto(URL)
     sp.wait_for_timeout(600)
