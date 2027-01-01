@@ -624,6 +624,40 @@ with sync_playwright() as p:
         got += [not opened(), fp.evaluate("localStorage.getItem('unwork-dance:box')") is None]
         check(f'the dance box in full screen is kept as it was left, and Reload the app puts it away, at {w} by {h}', all(got) and not broke, (got, broke))
         c2.close()
+    # each time round the wheel, the next order of feelings: let go, in Opus or out of it, and with Go round again
+    c2 = b.new_context(viewport={'width': 360, 'height': 753})
+    fp = c2.new_page()
+    fp.goto(URL)
+    fp.wait_for_timeout(1200)
+    five = fp.evaluate('ORDERS.map(o=>o.id)')
+    order = lambda: fp.evaluate('Opus.state().order')
+    got = []
+    fp.evaluate('App.letGo()')
+    for k, tab in enumerate(('opus', 'play', 'cabinet', 'opus', 'opus')):
+        fp.evaluate("document.querySelector('header [data-tab=opus]').click()")
+        fp.wait_for_timeout(1500)
+        got.append((k, 'this order all the way round', order() == five[k % 5]))
+        fp.evaluate('()=>{let n=0;while(Game.Z.gate!==11&&n++<9e4)Game.tick(.1)}')
+        got.append((k, 'up to the twelfth', order() == five[k % 5] and fp.evaluate('Opus.state().gate') == 11))
+        fp.evaluate(f"document.querySelector('header [data-tab={tab}]').click()")
+        fp.wait_for_timeout(1500)
+        fp.evaluate('()=>{let n=0;while(Game.Z.gate===11&&n++<9e4)Game.tick(.1)}')
+        fp.evaluate("document.querySelector('header [data-tab=opus]').click()")
+        fp.wait_for_timeout(1500)
+        got.append((k, tab, 'then the next', order() == five[(k + 1) % 5] and fp.get_attribute(f'[data-order={five[(k + 1) % 5]}]', 'aria-pressed') == 'true'))
+    fp.evaluate('App.takeBack();Opus.start()')
+    for k in range(5):
+        for _ in range(13):
+            fp.click('#opus .ogo .on')
+        got.append((k, 'in control, after the twelfth', order() == five[k] and fp.evaluate('Opus.state().gate') == 12))
+        fp.click('#opus [data-step="-1"]')
+        fp.click('#opus .ogo .on')
+        got.append((k, 'back and on again changes nothing', order() == five[k]))
+        fp.click('#opus .ogo .on')
+        got.append((k, 'Go round again', order() == five[(k + 1) % 5] and fp.evaluate('Opus.state().gate') == 0))
+        fp.evaluate('Opus.start()')
+    check('each time round the wheel comes the next order, in control and let go, whichever pane it ends in', all(g[-1] for g in got), [g for g in got if not g[-1]])
+    c2.close()
     # three taps on the glass in the same place open Opus
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)

@@ -85,7 +85,7 @@ function about(){const r=RESPONSES[view],m=MORE[view],nx=(view+1)%4;return`<div 
 function more(i){view=i;if(i>=0)Sound.bell(i*3);show();scroller().scrollTop=0}
 function show(){wheel();words()}
 // one gate on or back, round the same cycle as the arrows in Play and the Cabinet: Game.turn gives each gate the colour it begins in on this trip. Begin at the top is the start of the pattern, and after the twelfth the next trip begins. A gate picked off the wheel or the list keeps the colour, as it does in Play
-function step(n){const to=gate+n;view=-1;way=null;if(to<0)gate=-1;else if(gate<0){gate=0;Game.begin()}else if(to===12||gate===12&&n<0)gate=to;else{gate=to%13;Game.turn(n)}if(gate>=0&&gate<12){if(Game.Z.gate!==gate)Game.gate(gate);Sound.bell(gate)}show();scroller().scrollTop=0}
+function step(n){const to=gate+n;view=-1;way=null;if(to<0)gate=-1;else if(gate<0){gate=0;Game.begin()}else if(to===12||gate===12&&n<0)gate=to;else{if(to>12)onward();gate=to%13;Game.turn(n)}if(gate>=0&&gate<12){if(Game.Z.gate!==gate)Game.gate(gate);Sound.bell(gate)}show();scroller().scrollTop=0}
 function go(i){view=-1;gate=Math.max(-1,Math.min(12,i));if(gate>=0&&gate<12){Game.gate(gate);Sound.bell(gate)}show();scroller().scrollTop=0}
 // on a phone, either way up, while let go, the foot of the dance box sits at the foot of the screen (John's ask). Sideways, the whole side scrolls, not just the panel
 const sideways=()=>document.body.classList.contains('land'),phone=()=>!sideways()||innerHeight<=520,scroller=()=>sideways()&&innerHeight<=520?$('side'):$('panel');
@@ -100,7 +100,7 @@ function adrift(here){view=-1;if(here&&gate>11){gate=0;onward();way=null;Game.tu
 const onward=()=>order=ORDERS[(ORDERS.indexOf(order)+1)%ORDERS.length];
 const walking=()=>on()&&act.god(),resting=()=>Math.abs(gap()??99)<4||scroller().scrollTop<2;
 // the next gate has opened. The page stays where it is from gate to gate, unless they've scrolled away to read
-function follow(){if(!walking())return;const g=Game.Z.gate;if(g===0&&gate===11)onward();if(g!==gate)Sound.bell(g);gate=g;view=-1;const held=resting();Game.dance();show();if(held)settle()}
+let turned=-1;function follow(){const g=Game.Z.gate;/* the next order comes after the twelfth gate, even if that passes while they're in Play or the Cabinet */if(act.god()&&g===0&&turned===11)onward();turned=g;if(!walking())return;if(g!==gate)Sound.bell(g);gate=g;view=-1;const held=resting();Game.dance();show();if(held)settle()}
 // the colour has turned, and the outline with it
 function tinted(){if(walking())wheel()}
 // they've taken up another movement: only the dance box changes, and the small dancer carries on
