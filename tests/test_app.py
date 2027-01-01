@@ -465,7 +465,7 @@ with sync_playwright() as p:
                 off.append((full, 'did not go back'))
         check(f'the dance box shows and hides in full screen at {w} by {h}', not off, off[:2])
         fp.close()
-    # Laban's efforts: a choice in the menu that Let go leaves alone, and that Begin again and opening the app put back to hidden; and that fits
+    # Laban's efforts: a choice in the menu that Let go, Begin again and opening the app leave alone, and that fits. Reload the app puts it back to hidden
     check('every movement has a Laban effort', pg.evaluate("STEPS.every(s=>/^(-|[fgdkpwsu]+)$/.test(LABAN[s.id]))&&Object.keys(LABAN).length===STEPS.length"))
     for w, h in ((360, 753), (412, 915), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
@@ -494,16 +494,17 @@ with sync_playwright() as p:
         fp.click('#let')
         got.append(seen('mvl') != '')
         fp.click('#again')
-        got += [seen('mvl') == '', not fp.evaluate("document.body.classList.contains('laban')")]
+        got += [seen('mvl') != '', fp.evaluate("document.body.classList.contains('laban')")]
         fp.click('#menu')
-        got.append(fp.get_attribute('[data-laban=""]', 'aria-pressed') == 'true')
+        got.append(fp.get_attribute('[data-laban="1"]', 'aria-pressed') == 'true')
         fp.click('#shut')
-        put('1')
-        got.append(seen('mvl') != '')
-        fp.evaluate("localStorage.setItem('unwork-dance:laban','shown')")  # as 2.35 and before kept it
         fp.reload()
         fp.wait_for_timeout(700)
-        got.append(seen('mvl') == '')
+        got.append(seen('mvl') != '')
+        with fp.expect_navigation():
+            fp.evaluate("document.getElementById('menu').click();document.getElementById('reload').click()")
+        fp.wait_for_timeout(700)
+        got += [seen('mvl') == '', fp.evaluate("localStorage.getItem('unwork-dance:laban')") is None]
         fp.click('#full')
         fp.click('#cap')
         fp.wait_for_timeout(300)
@@ -512,7 +513,7 @@ with sync_playwright() as p:
         fp.wait_for_timeout(300)
         r1 = fp.evaluate('Game.size().R')
         over = fp.evaluate("(()=>{const c=document.getElementById('fsBox');return STEPS.filter(s=>{App.boxText('fs',s,STAGES[s.hue].how);const r=c.getBoundingClientRect();return c.scrollHeight>c.clientHeight+1||r.top<0||!document.body.classList.contains('land')&&r.top<Game.size().cy+Game.size().R}).map(s=>s.id)})()")
-        check(f'Laban shows, hides, survives Let go, and is hidden again after Begin again or a reload at {w} by {h}', all(got), got)
+        check(f'Laban shows, hides, survives Let go, Begin again and reopening, and is hidden again by Reload the app at {w} by {h}', all(got), got)
         check(f'Laban fits in full screen at {w} by {h}', not over and r1 > r0 * .97, (over, r0, r1))
         c2.close()
     # and in the dance box in Opus, where every dance still fits a phone, with the small dancer or not
