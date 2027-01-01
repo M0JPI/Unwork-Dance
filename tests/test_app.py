@@ -590,6 +590,40 @@ with sync_playwright() as p:
     got.append(('lifts by itself if the app never starts', fq.evaluate(veil) == 0))
     check('a veil covers the app as it loads and wakes, and always lifts', all(g[-1] for g in got) and not broke, (got, broke))
     c2.close()
+    # the dance box in full screen is kept as it was left, until Reload the app
+    for w, h in ((360, 753), (1366, 768)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        broke = []
+        fp.on('pageerror', lambda e: broke.append(str(e)))
+
+        def opened():
+            fp.wait_for_timeout(900)
+            plain = fp.is_visible('#fsBox')
+            fp.click('#full')
+            fp.wait_for_timeout(500)
+            return not plain and fp.is_visible('#fsBox') and fp.get_attribute('#cap', 'aria-expanded') == 'true'
+
+        fp.goto(URL)
+        got = [not opened()]
+        fp.click('#cap')
+        fp.reload()
+        got.append(opened())
+        fp.click('#fsBox')
+        fp.reload()
+        got.append(not opened())
+        fp.click('#cap')
+        fp.click('#fsMenu')
+        fp.click('#again')
+        fp.reload()
+        got.append(opened())
+        fp.click('#fsMenu')
+        fp.click('#menu')
+        fp.evaluate("window.old=1;document.getElementById('reload').click()")
+        fp.wait_for_function('window.old===undefined')
+        got += [not opened(), fp.evaluate("localStorage.getItem('unwork-dance:box')") is None]
+        check(f'the dance box in full screen is kept as it was left, and Reload the app puts it away, at {w} by {h}', all(got) and not broke, (got, broke))
+        c2.close()
     # three taps on the glass in the same place open Opus
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)
@@ -1195,11 +1229,11 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     pg.click('#menu')
     kept = "Object.keys(localStorage).filter(k=>/^(unwork-dance|great-unwork):/.test(k)).length"
-    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
+    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','unwork-dance:box':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
     pg.click('#reload')
     pg.wait_for_timeout(800)
     check('Reload with no connection changes nothing', 'nothing has changed' in pg.inner_text('#reloadSay') and pg.evaluate("caches.keys().then(async k=>k.length===1&&(await (await caches.open(k[0])).keys()).length>20)"))
-    check('and keeps what was kept', pg.evaluate(kept) == 6, pg.evaluate(kept))
+    check('and keeps what was kept', pg.evaluate(kept) == 7, pg.evaluate(kept))
     pg.evaluate("(()=>{localStorage.clear();localStorage.setItem('unwork-dance:word','Spirit')})()")
     pg.reload()
     pg.wait_for_timeout(1500)
@@ -1219,7 +1253,7 @@ with sync_playwright() as p:
     pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]),u=new URL('alchemy.js',location.href).href,t=await(await c.match(u)).text();await c.put(u,new Response(t+';window.STALE=1',{headers:{'Content-Type':'text/javascript'}}))})")
     stale = "fetch('alchemy.js').then(r=>r.text()).then(t=>t.includes('STALE'))"
     was = pg.evaluate(stale)
-    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
+    pg.evaluate("Object.entries({'unwork-dance:word':'Spirit','unwork-dance:laban':'shown','unwork-dance:dancer-one':'shown','unwork-dance:dancer-many':'hidden','unwork-dance:dancer-opus':'shown','unwork-dance:box':'shown','great-unwork:word':'God','dance-wave:test':'kept'}).forEach(([k,v])=>localStorage.setItem(k,v))")
     pg.click('#menu')
     pg.click('#reload')
     pg.wait_for_timeout(3000)
