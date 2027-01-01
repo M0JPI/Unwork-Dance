@@ -726,6 +726,35 @@ with sync_playwright() as p:
             got.append((lap, 'taken back', label() == 'And then?'))
     check('let go at the twelfth gate, the second movement brings Go round again, and in control nothing changes', all(g[-1] for g in got) and not broke, ([g for g in got if not g[-1]], broke))
     c2.close()
+    # let go at the twelfth gate, taking hold again leads to its page once Go round again has come, and not before
+    c2 = b.new_context(viewport={'width': 360, 'height': 753})
+    fp = c2.new_page()
+    broke = []
+    fp.on('pageerror', lambda e: broke.append(str(e)))
+    fp.goto(URL)
+    fp.wait_for_timeout(1200)
+    fp.evaluate("document.querySelector('header [data-tab=opus]').click()")
+    fp.wait_for_timeout(1500)
+    got = []
+    for how in ('button', 'space'):
+        for second in (False, True):
+            fp.evaluate("Opus.go(10);App.letGo()")
+            fp.evaluate('()=>{let n=0;while(Game.Z.gate!==11&&n++<9e4)Game.tick(.1)}')
+            if second:
+                fp.evaluate('()=>{const n=Troupe.now();let i=0;while(Troupe.now()===n&&i++<900)Game.tick(.1)}')
+            o = fp.evaluate('ORDERS.findIndex(o=>o.id===Opus.state().order)')
+            if how == 'button':
+                fp.click('#opus .olet')
+            else:
+                fp.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}))")
+            fp.wait_for_timeout(200)
+            s = fp.evaluate('[Opus.state().gate,App.state().god,ORDERS.findIndex(o=>o.id===Opus.state().order)]')
+            got.append((how, second, s, s == [12 if second else 11, False, o] and ('That was the Great Work' in fp.inner_text('#opus')) == second and fp.inner_text('#opus .ogo .on') == ('Go round again' if second else 'And then?')))
+            if second:
+                fp.click('#opus .ogo .on')
+                got.append((how, 'and round again', fp.evaluate('[Opus.state().gate,ORDERS.findIndex(o=>o.id===Opus.state().order)]') == [0, (o + 1) % 5]))
+    check('once Go round again has come, taking hold again shows the page after the twelfth gate', all(g[-1] for g in got) and not broke, (got, broke))
+    c2.close()
     # three taps on the glass in the same place open Opus
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)
