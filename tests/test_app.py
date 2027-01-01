@@ -590,6 +590,75 @@ with sync_playwright() as p:
         got.append(taps(3))
         check(f'three taps in the same place on the glass open Opus, and nothing less does, at {w} by {h}', all(got) and not broke, (got, broke))
         c2.close()
+    # in full screen, nothing moves until the doors have met over Play's wheel. Then the wheel goes to its place in Opus
+    for w, h in ((360, 753), (780, 360), (1366, 768)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        broke = []
+        fp.on('pageerror', lambda e: broke.append(str(e)))
+        fp.goto(URL)
+        fp.wait_for_timeout(600)
+        fp.evaluate("document.getElementById('full').click()")
+        fp.wait_for_timeout(600)
+        spot = "(()=>{const r=document.getElementById('cv').getBoundingClientRect(),G=Game.size();return[r.left+G.cx,r.top+G.cy,G.R]})()"
+        value = "[...document.querySelectorAll('#doors [data-value]')].map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})"
+        mid = "(()=>{const r=document.getElementById('stage').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()"
+        press = lambda k: fp.evaluate(f"document.querySelector('header [data-tab={k}]').click()")
+        near = lambda a, c, by=3: all(abs(x - y) <= by for x, y in zip(a, c))
+        got = []
+        for box, wee, let in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)):
+            fp.evaluate(f"(()=>{{if((document.getElementById('cap').getAttribute('aria-expanded')==='true')!=={str(bool(box)).lower()})document.getElementById('cap').click();if(App.state().god!=={str(bool(let)).lower()})App.letGo();Game.Z.folds=1}})()")
+            fp.wait_for_timeout(200)
+            if fp.evaluate("document.getElementById('wee').checkVisibility()") != bool(wee):
+                fp.mouse.click(30, 24)
+            fp.wait_for_timeout(1500)
+            a = fp.evaluate(spot)
+            press('opus')
+            seen = []
+            for _ in range(5):
+                fp.wait_for_timeout(150)
+                if fp.evaluate("document.body.classList.contains('moving')"):
+                    seen.append(near(a, fp.evaluate(spot), .6))
+            met = fp.evaluate(f"(()=>{{const l=[...document.querySelectorAll('.leaf')],t=l.map(e=>e.style.transition);l.forEach(e=>e.style.transition='none');const v={value};l.forEach((e,i)=>e.style.transition=t[i]);return v}})()") if fp.evaluate("document.body.classList.contains('still')") else []
+            got.append((box, wee, let, 'still', len(seen) > 1 and all(seen)))
+            got.append((box, wee, let, 'the doors meet on the wheel', not met or all(near(a, m) for m in met)))
+            fp.wait_for_timeout(1900)
+            m = fp.evaluate(mid)
+            got.append((box, wee, let, 'then it is in its place, with the words', all(near(m, v) for v in fp.evaluate(value)) and fp.is_visible('#opus .ogo .on') and not fp.evaluate("document.querySelectorAll('.still,.glide,.leaf[style],.leaf svg[style]').length")))
+            press('play')
+            fp.wait_for_timeout(250)
+            shut = fp.evaluate("document.querySelector('#doors').classList.contains('closed')&&!document.getElementById('cv').checkVisibility()")
+            fp.wait_for_function("!document.querySelector('#doors').classList.contains('closed')")
+            seen = []
+            for _ in range(5):
+                fp.wait_for_timeout(120)
+                seen.append(near(a, fp.evaluate(spot), 1))
+            got.append((box, wee, let, 'coming back, the doors open only once they are over the wheel', bool(shut) and all(seen)))
+            fp.wait_for_timeout(1500)
+            got.append((box, wee, let, 'and back', near(a, fp.evaluate(spot), 1) and not fp.is_visible('.leaf.l') and fp.evaluate("document.querySelectorAll('.still,.part,.moving,.leaf[style]').length") == 0))
+        press('opus')  # called back, or full screen left, before the doors have met
+        fp.wait_for_timeout(300)
+        press('play')
+        fp.wait_for_timeout(1500)
+        got.append(('called back', fp.evaluate("document.querySelectorAll('.still,.leaf[style]').length") == 0 and not fp.is_visible('.leaf.l')))
+        press('opus')  # and turned back to Opus before the doors have opened
+        fp.wait_for_timeout(2300)
+        press('play')
+        fp.wait_for_timeout(200)
+        press('opus')
+        fp.wait_for_timeout(1500)
+        m = fp.evaluate(mid)
+        got.append(('back to Opus', all(near(m, v) for v in fp.evaluate(value)) and fp.is_visible('#opus .ogo .on') and fp.evaluate("document.body.classList.contains('shut')")))
+        press('play')
+        fp.wait_for_timeout(2300)
+        press('opus')
+        fp.wait_for_timeout(300)
+        fp.evaluate("document.getElementById('fsMenu').click()")
+        fp.wait_for_timeout(2200)
+        m = fp.evaluate(mid)
+        got.append(('out of full screen', fp.evaluate("document.querySelectorAll('.still,.leaf[style]').length") == 0 and all(near(m, v) for v in fp.evaluate(value)) and fp.is_visible('#opus .ogo .on')))
+        check(f'in full screen the wheel stays still until the doors have met, at {w} by {h}', all(g[-1] for g in got) and not broke, ([g for g in got if not g[-1]], broke))
+        c2.close()
     # the Easter egg: in Play and the Cabinet, in full screen or not, a tap near the top left shows and hides the small dancer
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
