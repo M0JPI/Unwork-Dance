@@ -1,5 +1,5 @@
 // The panels, the levers, letting go, and starting up
-const VERSION='2.34';
+const VERSION='2.35';
 const App=(()=>{const $=i=>document.getElementById(i),Z=Game.Z,pick=a=>a[Math.random()*a.length|0],esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let word=HANDS[0],god=false,tt=0,manner={},brew=[],lastSaid='',hold=[];
 const cap=s=>s[0].toUpperCase()+s.slice(1),fill=s=>s.replace('{W}',cap(word)).replace('{w}',word);

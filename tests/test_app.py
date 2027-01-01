@@ -84,7 +84,7 @@ with sync_playwright() as p:
         mo.evaluate('Opus.start()')
         mo.click(f'[data-order={o}]')
         colours.append(mo.evaluate("[...document.querySelectorAll('.leaf.l g[data-gate] path:first-child')].map(p=>p.getAttribute('fill')).sort().join()"))
-        mo.click('.ogo [data-go="0"]')
+        mo.click('.ogo .on')
         for g in range(12):
             seen.append(mo.evaluate(here) and mo.evaluate('Opus.state().gate') == g and mo.evaluate('Game.Z.gate') == g)
             mo.click('.ogo .on')
@@ -739,7 +739,7 @@ with sync_playwright() as p:
         fp.evaluate('Opus.go(6);Opus.go(5)')
         fp.wait_for_timeout(50)
         picks.add(fp.evaluate('STEPS.find(s=>s.id===lent).hue'))
-    got.append(('any colour', len(picks) > 2))
+    got.append(('in the colour it has come to', picks == {fp.evaluate('Game.stage()')}))
     check("Opus carries on with Play's movement at the same gate, and then chooses for itself", all(x[-1] for x in got), got)
     c2.close()
     # the response that goes with Play's colour is outlined in Opus, in every order but The wheel
@@ -761,6 +761,62 @@ with sync_playwright() as p:
     fp.evaluate("Opus.more(1)")
     got.append(('open', fp.locator('.leaf.l [data-hue]').count() == 0))
     check("Opus outlines the response that goes with Play's colour, but not in The wheel", all(x[-1] for x in got), got)
+    c2.close()
+    # in Opus the buttons stay where they are on every page, with and without the small dancer
+    for w, h in ((360, 638), (360, 753), (780, 330), (780, 360), (1366, 664)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        fp.goto(URL)
+        spots = set()
+        for fae in ('hidden', 'shown'):
+            fp.evaluate(f"localStorage.setItem('unwork-dance:dancer-opus','{fae}')")
+            fp.reload()
+            fp.click('header [data-tab=opus]')
+            fp.wait_for_timeout(1400)
+            spots |= set(fp.evaluate("(()=>{const S=new Set(),see=()=>{const q=s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left,r.top,r.width].map(Math.round).join()};S.add(q('.olet')+' '+q('.ogo .on'))};for(const o of ORDERS){Opus.start();document.querySelector(`[data-order=${o.id}]`).click();see();for(let i=0;i<13;i++){Opus.turn(1);see()}}for(let i=0;i<4;i++){Opus.more(i);see()}return[...S]})()"))
+        check(f'Let go and the button beside it never move in Opus, at {w} by {h}', len(spots) == 1, spots)
+        c2.close()
+    # Next gate goes round the same cycle as the arrows in Play
+    c2 = b.new_context(viewport={'width': 1366, 'height': 664})
+    fp = c2.new_page()
+    fp.goto(URL)
+    fp.wait_for_timeout(600)
+    at = '[Game.Z.gate,Game.stage()]'
+    fp.click('#again')
+    play = [fp.evaluate(at)]
+    for _ in range(48):
+        fp.click('#next')
+        play.append(fp.evaluate(at))
+    fp.click('header [data-tab=opus]')
+    fp.wait_for_timeout(1400)
+    opus, own = [], True
+    fp.click('#opus .ogo .on')  # Begin at the top
+    opus.append(fp.evaluate(at))
+    while len(opus) < 49:
+        fp.click('#opus .ogo .on')
+        if fp.evaluate('Opus.state().gate') == 12:
+            continue
+        opus.append(fp.evaluate(at))
+        own = own and fp.evaluate('Opus.state().gate===Game.Z.gate')
+    there = [opus[-1]]
+    for _ in range(11):
+        fp.click('#opus .ogo .on')
+        there.append(fp.evaluate(at))
+    back = [there[-1]]
+    for _ in range(11):
+        fp.click('#opus [data-step="-1"]')
+        back.append(fp.evaluate(at))
+    own = own and back == there[::-1]
+    check('Next gate in Opus goes round the same 48 gates and colours as in Play', opus == play and own and len({tuple(x) for x in play}) == 48, (play, opus))
+    fp.evaluate('Opus.go(4)')
+    a = fp.evaluate('Game.stage()')
+    fp.click('header [data-tab=play]')
+    fp.wait_for_timeout(1400)
+    fp.click('#next')
+    fp.click('#next')
+    on = fp.evaluate(at)
+    fp.click('header [data-tab=opus]')
+    check('and Opus opens where Play has got to', on[0] == 6 == fp.evaluate('Opus.state().gate') and fp.evaluate(at) == on, on)
     c2.close()
     # the screen is kept on while the app is in view, and not once the sitting is closed
     c2 = b.new_context(viewport={'width': 360, 'height': 753})
