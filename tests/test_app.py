@@ -658,6 +658,74 @@ with sync_playwright() as p:
         fp.evaluate('Opus.start()')
     check('each time round the wheel comes the next order, in control and let go, whichever pane it ends in', all(g[-1] for g in got), [g for g in got if not g[-1]])
     c2.close()
+    # the small dancer's picture is always the size of its place, which changes with the dance, so it's never cut off or stretched
+    for w, h in ((360, 638), (360, 700), (780, 330), (1366, 664)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        fp.goto(URL)
+        fp.evaluate("localStorage.setItem('unwork-dance:dancer-opus','shown')")
+        fp.reload()
+        fp.wait_for_timeout(1200)
+        fp.evaluate("App.letGo();document.querySelector('header [data-tab=opus]').click()")
+        fp.wait_for_timeout(1600)
+        got = []
+        for _ in range(14):
+            fp.evaluate('()=>{const n=Troupe.now();let i=0;while(Troupe.now()===n&&i++<900)Game.tick(.1)}')
+            fp.wait_for_timeout(130)
+            got.append(fp.evaluate("(()=>{const c=document.getElementById('ofae'),d=Math.min(2,devicePixelRatio);return[c.width,Math.round(c.clientWidth*d),c.height,Math.round(c.clientHeight*d)]})()"))
+        check(f'the small dancer in Opus fits its place as the dances change, at {w} by {h}', all(q[0] == q[1] and q[2] == q[3] for q in got), got)
+        c2.close()
+    # opened at the twelfth gate, its first time round counts as well. There, let go, the second movement brings Go round again
+    c2 = b.new_context(viewport={'width': 360, 'height': 753})
+    fp = c2.new_page()
+    broke = []
+    fp.on('pageerror', lambda e: broke.append(str(e)))
+    fp.add_init_script("const R=Math.random;Math.random=()=>.97;addEventListener('load',()=>Math.random=R)")  # so it opens there
+    fp.goto(URL)
+    fp.wait_for_timeout(1200)
+    got = [('it opens at the twelfth', fp.evaluate('Game.Z.gate') == 11)]
+    fp.evaluate("App.letGo();document.querySelector('header [data-tab=opus]').click()")
+    fp.wait_for_timeout(1500)
+    fp.evaluate('()=>{let n=0;while(Game.Z.gate===11&&n++<9e4)Game.tick(.1)}')
+    got.append(('and the next order follows', fp.evaluate('[Opus.state().order,ORDERS[1].id]') == [fp.evaluate('ORDERS[1].id')] * 2))
+    label = lambda: fp.inner_text('#opus .ogo .on')
+    another = '()=>{const n=Troupe.now();let i=0;while(Troupe.now()===n&&i++<900)Game.tick(.1)}'
+    for lap in range(3):
+        fp.evaluate('()=>{let n=0;while(Game.Z.gate!==10&&n++<9e4)Game.tick(.1)}')
+        fp.evaluate(another)
+        got.append((lap, 'the eleventh', label() in ('Next gate', 'And then?') if fp.evaluate('Game.Z.gate') == 11 else label() == 'Next gate'))
+        fp.evaluate('()=>{let n=0;while(Game.Z.gate!==11&&n++<9e4)Game.tick(.1)}')
+        got.append((lap, 'the first movement', label() == 'And then?'))
+        fp.evaluate(another)
+        got.append((lap, 'the second', fp.evaluate('Game.Z.gate') == 11 and label() == 'Go round again'))
+        if lap == 0:
+            fp.evaluate("document.querySelector('header [data-tab=play]').click()")
+            fp.wait_for_timeout(1500)
+            fp.evaluate("document.querySelector('header [data-tab=opus]').click()")
+            fp.wait_for_timeout(1500)
+            got.append((lap, 'and there and back', label() == 'Go round again' or fp.evaluate('Game.Z.gate') != 11))
+            fp.evaluate('()=>{let n=0;while(Game.Z.gate===11&&n++<9e4)Game.tick(.1)}')
+            got.append((lap, 'then Next gate', label() == 'Next gate'))
+        if lap == 1:
+            o = fp.evaluate('ORDERS.findIndex(o=>o.id===Opus.state().order)')
+            fp.click('#opus .ogo .on')
+            got.append((lap, 'pressed', fp.evaluate('[Opus.state().gate,Game.Z.gate,ORDERS.findIndex(o=>o.id===Opus.state().order),App.state().god]') == [0, 0, (o + 1) % 5, False]))
+            fp.evaluate('Opus.go(11)')
+            fp.evaluate('for(let i=0;i<900;i++)Game.tick(.1)')
+            got.append((lap, 'in control, as before', label() == 'And then?'))
+            fp.click('#opus .ogo .on')
+            got.append((lap, 'with its page', fp.evaluate('Opus.state().gate') == 12 and label() == 'Go round again'))
+            fp.evaluate('Opus.go(11)')
+            fp.click('#opus .olet')
+            got.append((lap, 'let go there', label() == 'And then?'))
+            fp.evaluate('()=>{const n=Troupe.now();let i=0;while(Troupe.now()===n&&i++<900)Game.tick(.1)}')
+            got.append((lap, 'and the one after', label() == 'Go round again'))
+            fp.evaluate('()=>{let n=0;while(Game.Z.gate===11&&n++<9e4)Game.tick(.1)}')
+        if lap == 2:
+            fp.evaluate('App.takeBack()')
+            got.append((lap, 'taken back', label() == 'And then?'))
+    check('let go at the twelfth gate, the second movement brings Go round again, and in control nothing changes', all(g[-1] for g in got) and not broke, ([g for g in got if not g[-1]], broke))
+    c2.close()
     # three taps on the glass in the same place open Opus
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)
