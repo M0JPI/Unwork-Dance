@@ -45,6 +45,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 /* two painted doors, hinged at the outside. They meet down the middle of the wheel, where its quarters do */
 #doors{position:absolute;inset:0;perspective:1500px;pointer-events:none;visibility:hidden}#doors.seen{visibility:visible}.shut #doors{pointer-events:auto}
 .leaf{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:linear-gradient(#120e38,#21185c 45%,#120e38);transition:transform 1.25s cubic-bezier(.45,.05,.3,1);backface-visibility:hidden}.leaf.l{left:0;transform-origin:0 50%;transform:rotateY(-92deg)}.leaf.r{right:0;transform-origin:100% 50%;transform:rotateY(92deg)}.closed .leaf{transform:none}
+.veil{position:absolute;top:0;bottom:0;width:0;background:linear-gradient(#120e38,#21185c 45%,#120e38);opacity:0;transition:opacity 1.25s}.veil:first-child{left:0}.veil+.veil{right:0}.closed .veil{opacity:1}
 .leaf::before{content:'';position:absolute;inset:3px;border:2px solid #b98f45;border-radius:3px;pointer-events:none}.leaf.l::before{border-right-width:1px;right:0}.leaf.r::before{border-left-width:1px;left:0}/* a hinge or two */
 .leaf::after{content:'';position:absolute;top:12%;bottom:12%;width:7px;background:linear-gradient(#d9ae5c 0 34px,transparent 34px calc(100% - 34px),#d9ae5c calc(100% - 34px));border-radius:3px}.leaf.l::after{left:0}.leaf.r::after{right:0}
 .leaf svg{position:absolute;top:0;width:200%;height:100%;padding:6px;stroke-width:0;stroke:none;fill:none;user-select:none;-webkit-user-select:none}.leaf.l svg{left:0}.leaf.r svg{right:0}.leaf .b{font-weight:700}.leaf :is([data-gate],[data-resp],[data-value]){cursor:pointer}
@@ -95,7 +96,7 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 <header><button data-tab="play" aria-pressed="true">Play</button><button data-tab="cabinet" aria-pressed="false">Cabinet</button><button data-tab="opus" aria-pressed="false" aria-label="Opus: the Magnum Opus">Opus</button><button id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="menu" class="ib" aria-label="About, and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <main>
  <div id="stage"><canvas id="cv" role="img" aria-label="The glass, inside its wheel. Touch it to play. The buttons below do the same things."></canvas>
-  <div id="doors" role="img"><div class="leaf l"><svg></svg></div><div class="leaf r"><svg></svg></div></div>
+  <div id="doors" role="img"><i class="veil"></i><i class="veil"></i><div class="leaf l"><svg></svg></div><div class="leaf r"><svg></svg></div></div>
   <button id="snd" class="ib" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndx" d="M17 9l4 6M21 9l-4 6"/></svg></button>
   <button id="open" class="ib" aria-pressed="false" aria-label="Open the glass: hide the wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22"/></svg></button>
   <div class="card" id="fsBox" hidden><h3 id="fsn"></h3><p id="fst"></p><p class="lab" id="fsl"></p><p class="d" id="fsw"></p></div>

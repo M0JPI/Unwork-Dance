@@ -619,6 +619,7 @@ with sync_playwright() as p:
                 fp.wait_for_timeout(150)
                 if fp.evaluate("document.body.classList.contains('moving')"):
                     seen.append(near(a, fp.evaluate(spot), .6))
+            got.append((box, wee, let, 'two equal doors, half the wheel each', fp.evaluate("(()=>{const[l,r]=[...document.querySelectorAll('.leaf')].map(e=>e.offsetWidth);return!document.body.classList.contains('still')||Math.abs(l-r)<3&&Math.abs(l-Game.size().R/.964)<3})()")))
             met = fp.evaluate(f"(()=>{{const l=[...document.querySelectorAll('.leaf')],t=l.map(e=>e.style.transition);l.forEach(e=>e.style.transition='none');const v={value};l.forEach((e,i)=>e.style.transition=t[i]);return v}})()") if fp.evaluate("document.body.classList.contains('still')") else []
             got.append((box, wee, let, 'still', len(seen) > 1 and all(seen)))
             got.append((box, wee, let, 'the doors meet on the wheel', not met or all(near(a, m) for m in met)))
