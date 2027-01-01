@@ -68,12 +68,15 @@ function about(){const r=RESPONSES[view],m=MORE[view],nx=(view+1)%4;return`<p cl
 function more(i){view=i;if(i>=0)Sound.bell(i*3);show();$('panel').scrollTop=0}
 function show(){wheel();words()}
 function go(i){view=-1;gate=Math.max(-1,Math.min(12,i));if(gate>=0&&gate<12){Game.gate(gate);Sound.bell(gate)}show();$('panel').scrollTop=0}
+// upright on a phone, while let go, the foot of the dance box sits at the foot of the screen (John's ask)
+const gap=()=>{const c=$('oway');return c&&!document.body.classList.contains('land')?Math.round(c.getBoundingClientRect().bottom+6-$('panel').getBoundingClientRect().bottom):null};
+function settle(){const c=$('oway');/* the longest dances take smaller words, so the whole box fits */c?.classList.toggle('snug',c.offsetHeight+8>$('panel').clientHeight);const g=on()&&act.god()?gap():null;if(g)$('panel').scrollTop+=g}
 // while everything's let go, it walks by itself: a gate about every 30 seconds, then round again in the next order. It begins at the gate they're dancing
 let steps=0;function adrift(here){steps=0;view=-1;if(here&&gate>11){gate=0;onward();Game.gate(0)}else if(here&&gate>=0)Game.gate(gate);else gate=Game.Z.gate}
 const onward=()=>order=ORDERS[(ORDERS.indexOf(order)+1)%ORDERS.length];
-function walk(){if(++steps%2)return;view=-1;if(++gate>11){gate=0;onward()}Game.gate(gate);Sound.bell(gate);show()}
+function walk(){if(++steps%2)return;view=-1;if(++gate>11){gate=0;onward()}Game.gate(gate);Sound.bell(gate);/* it stays there from gate to gate, unless they've scrolled away to read */const held=Math.abs(gap()??99)<4||$('panel').scrollTop<2;show();if(held)settle()}
 function click(ev){const b=ev.target.closest('button,[data-ring]');if(!b)return;const d=b.dataset;if(d.ring!=null){ev.preventDefault();return act.ring()}
-  /* any button here takes hold again, if it was walking by itself */if(b.className==='olet'){if(act.god())return act.takeBack();act.letGo();/* on a phone, past the order buttons, so the gate, this button and the dance all show */const p=$('panel'),y=e=>e.getBoundingClientRect();if(y($('oway')).bottom>y(p).bottom)p.scrollTop+=y($('opus').querySelector('.ok')).top-y(p).top-4;return}act.takeBack(false);
+  /* any button here takes hold again, if it was walking by itself */if(b.className==='olet'){if(act.god())return act.takeBack();act.letGo();return}act.takeBack(false);
   if(d.order){order=ORDERS.find(o=>o.id===d.order);show();$('opus').querySelector(`[data-order=${d.order}]`).focus({preventScroll:true})}else if(d.more!=null)more(+d.more);else if(d.go!=null)go(+d.go);}
 // the lines go round the wheel where there's room for them, as on the page
 function fit(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,f=w>=860&&h>=560&&w/h>1.1;if(f===full)return;full=f;$('opus').classList.toggle('full',f);wheel()}
@@ -81,4 +84,4 @@ function init(a){act=a;$('opus').addEventListener('click',click);$('doors').addE
 const on=()=>document.body.dataset.tab==='opus';
 // the doors swing to when Opus is chosen, and open again for Play or the Cabinet. Once they've met, nothing is drawn behind them
 let dt=0;function doors(shut){const d=$('doors'),b=document.body.classList,quick=matchMedia('(prefers-reduced-motion:reduce)').matches;if(shut){fit();show()}if(shut===d.classList.contains('closed'))return;clearTimeout(dt);b.remove('shut');b.add('moving');d.classList.add('seen');d.getBoundingClientRect();d.classList.toggle('closed',shut);dt=setTimeout(()=>{b.remove('moving');b.toggle('shut',shut);if(!shut)d.classList.remove('seen')},quick?0:1300)}
-return{init,on,show,go,more,doors,adrift,walk,turn:k=>go(gate+k),start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();
+return{init,on,show,settle,go,more,doors,adrift,walk,turn:k=>go(gate+k),start(){gate=view=-1;show()},state:()=>({order:order.id,gate,view,full})}})();
