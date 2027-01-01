@@ -544,6 +544,52 @@ with sync_playwright() as p:
             got.append(fp.evaluate(line) == '')
             check(f'Laban shows and hides in the Opus dance box, and fits, at {w} by {h}' + (' with the small dancer' if small else ''), all(got), got)
             c2.close()
+    # three taps on the glass in the same place open Opus
+    for w, h in ((360, 753), (780, 360), (1366, 768)):
+        c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)
+        fp = c2.new_page()
+        broke = []
+        fp.on('pageerror', lambda e: broke.append(str(e)))
+        fp.goto(URL)
+        fp.wait_for_timeout(700)
+        opus = lambda: fp.evaluate('Opus.on()')
+
+        def taps(n, gap=150, dx=0, at=None):
+            x, y = at or fp.evaluate("(()=>{const r=document.getElementById('cv').getBoundingClientRect(),G=Game.size();return[r.left+G.cx,r.top+G.cy]})()")
+            for i in range(n):
+                fp.touchscreen.tap(x + dx * i, y)
+                fp.wait_for_timeout(gap)
+            fp.wait_for_timeout(1500)
+            return opus()
+
+        def back():
+            fp.evaluate("document.querySelector('header [data-tab=play]').click()")
+            fp.wait_for_timeout(1500)
+
+        got = [not taps(2), not taps(3, gap=900), not taps(3, dx=25)]
+        got.append(taps(4))  # one tap too many doesn't open the doors again
+        fp.evaluate("document.querySelector('#doors [data-value]').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+        fp.wait_for_timeout(1500)
+        got.append(not opus())
+        ring = fp.evaluate("(()=>{const r=document.getElementById('cv').getBoundingClientRect(),G=Game.size();return[r.left+G.cx+G.R*.9*Math.sin(.26),r.top+G.cy-G.R*.9*Math.cos(.26)]})()")
+        got.append(not taps(3, at=ring))  # a gate on the wheel is still a gate
+        fp.evaluate("document.querySelector('header [data-tab=cabinet]').click()")
+        got.append(taps(3))
+        back()
+        fp.evaluate('App.letGo()')
+        got += [taps(3), fp.evaluate('App.state().god')]  # let go stays let go
+        back()
+        fp.evaluate("document.getElementById('full').click()")
+        fp.wait_for_timeout(700)
+        got.append(taps(3))
+        back()
+        fp.evaluate('Game.Z.full=true;Game.redraw()')  # the open picture, without the wheel
+        fp.wait_for_timeout(400)
+        wee = fp.evaluate("document.getElementById('wee').checkVisibility()")
+        got += [not taps(3, at=(30, 24)), fp.evaluate("document.getElementById('wee').checkVisibility()") != wee]
+        got.append(taps(3))
+        check(f'three taps in the same place on the glass open Opus, and nothing less does, at {w} by {h}', all(got) and not broke, (got, broke))
+        c2.close()
     # the Easter egg: in Play and the Cabinet, in full screen or not, a tap near the top left shows and hides the small dancer
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
