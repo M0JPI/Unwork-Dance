@@ -112,7 +112,7 @@ const rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),hx=c=>'#'+c.map(v=>Math.
 function dressUp(dt){const A=STAGES[stage()],w=[...A.dress,...A.wing].map(rgb);raw=raw?raw.map((c,i)=>lerp(c,w[i],Math.min(1,dt*1.8))):w;const q=raw.map(hx);wear={dress:q.slice(0,3),wing:q.slice(3)}}
 // Leave room for whatever else is running, such as a video: 30 pictures a second, 20 while another window is in use, and fewer still if each one is slow to draw
 let cost=0,drawn=0,due=0;const gap=()=>Math.max(document.hasFocus()?33.3:50,Math.min(80,cost*2.5));
-function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if(!dirty&&now<due-4)return;due=Math.max(due+gap(),now+gap()*.5);const t0=performance.now();draw(now);cost+=(performance.now()-t0-cost)*.1;drawn++}
+function frame(now){requestAnimationFrame(frame);if(document.hidden||document.body.dataset.tab==='opus'){last=now;return}/* nothing to draw behind Magnum Opus, and its gate waits */if(!dirty&&now<due-4)return;due=Math.max(due+gap(),now+gap()*.5);const t0=performance.now();draw(now);cost+=(performance.now()-t0-cost)*.1;drawn++}
 // A gate stays for 3/16 of the way round the four colours, about 45 seconds. Twelve of those come to 2 1/4 rounds, so each time round the wheel every gate meets the next colour along, and after four times it has met them all. A gate you choose stays for half a round
 const STAY=3/16;let opened=0;
 function draw(now){const dt=Math.min(.1,(now-last)/1000||.016);last=now;if(dirty){dirty=false;layout()}if(!G.W)return;
