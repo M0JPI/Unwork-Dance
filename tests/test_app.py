@@ -504,19 +504,47 @@ with sync_playwright() as p:
         check(f'Laban shows, hides, survives Let go and is kept at {w} by {h}', all(got), got)
         check(f'Laban fits in full screen at {w} by {h}', not over and r1 > r0 * .97, (over, r0, r1))
         c2.close()
-    # the Easter egg: a tap near the top right of full screen shows and hides the small dancer
+    # the Easter egg: in Play and the Cabinet, in full screen or not, a tap near the top left shows and hides the small dancer
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
         fp = c2.new_page()
         fp.goto(URL)
         fp.wait_for_timeout(700)
         see = lambda: (fp.wait_for_timeout(350), fp.is_visible('#wee'))[1]
-        tap = lambda x=w - 85: fp.mouse.click(x, 24)
+        tap = lambda x=30: fp.mouse.click(x, 24)
+        out = lambda x=24: fp.mouse.click(x, 76)  # the same place out of full screen, under the tabs
         kept = lambda k: fp.evaluate(f"localStorage.getItem('unwork-dance:dancer-{k}')")
         fold = lambda n: fp.evaluate(f'Game.Z.folds={n}')
         fold(1)
-        fp.evaluate(f"for(const k of['pointerdown','click'])document.getElementById('cv').dispatchEvent(new PointerEvent(k,{{clientX:{w - 85},clientY:24,bubbles:true}}))")
         got = [not see(), kept('one') is None]
+        out(fp.evaluate('Game.size().W') - 24)  # the top right does nothing
+        got += [not see(), kept('one') is None]
+        for k in ('play', 'cabinet'):
+            fp.click(f'header [data-tab={k}]')
+            out()
+            got += [see(), kept('one') == 'shown']
+            out()
+            got += [not see(), kept('one') == 'hidden']
+        out()
+        fp.click('header [data-tab=opus]')
+        fp.wait_for_timeout(1500)
+        got.append(not see())
+        fp.click('header [data-tab=play]')
+        fp.wait_for_timeout(1500)
+        got.append(see())
+        clear = "(()=>{const q=i=>document.getElementById(i).getBoundingClientRect(),W=q('wee'),T=q('stage'),G=Game.size(),h=i=>{const a=q(i);return a.width&&W.left<a.right&&a.left<W.right&&W.top<a.bottom&&a.top<W.bottom};const x=Math.max(0,G.cx-W.right+T.left+3),y=Math.max(0,G.cy-W.bottom+T.top+3);return!!(W.width>=50&&W.bottom<=T.bottom&&!h('snd')&&!h('breathe')&&!h('open')&&!(G.round&&Math.hypot(x,y)<G.R))})()"
+        for _ in range(3 if h > w else 1):  # each Breathe size
+            fp.wait_for_timeout(350)
+            got.append(fp.evaluate(clear))
+            out()
+            got.append(not see())
+            out()
+            got.append(see())
+            if h > w:
+                fp.click('#breathe')
+        out()
+        got.append(not see())
+        fp.evaluate("localStorage.removeItem('unwork-dance:dancer-one')")
         fp.click('#let')
         fp.click('#full')
         got.append(not see())
@@ -526,10 +554,12 @@ with sync_playwright() as p:
         got.append(inks > .02)
         fold(1)
         got.append(not see())
-        for x, y in ((30, w - 85), (w - 85, 30)):  # either corner shows it and hides it
-            tap(x)
+        tap(w - 85)  # nor does the top right in full screen
+        got += [not see(), kept('one') is None]
+        for _ in range(2):
+            tap()
             got += [see(), kept('one') == 'shown']
-            tap(y)
+            tap()
             got += [not see(), kept('one') == 'hidden']
         fold(5)
         got.append(see())
@@ -548,7 +578,7 @@ with sync_playwright() as p:
         tap()
         got.append(see())
         fp.click('#fsMenu')
-        got.append(not see())
+        got.append(see())  # it stays on leaving
         fp.click('#full')
         fold(1)
         got.append(see())
@@ -569,7 +599,14 @@ with sync_playwright() as p:
             fp.click('#fsMenu')
             fp.click('#let')
             roll = "(()=>{const n=Array(13).fill(0);for(let i=0;i<12000;i++){App.given();n[Game.Z.folds]++}return n})()"
+            fp.evaluate('Game.Z.folds=1')
+            out()
+            fold(2)
+            out()
             few = fp.evaluate(roll)
+            for n in (2, 1):
+                fold(n)
+                out()
             fp.click('#full')
             fp.wait_for_timeout(300)
             many = fp.evaluate(roll)
