@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Presses everything, and checks that nothing breaks and nothing is ever finished.
 
-    python3 tests/test_app.py        needs Google Chrome and: pip install playwright
+    python3 tests/test_app.py        prints only what fails, and how it ended
+    python3 tests/test_app.py -v     prints every check
+
+It needs Google Chrome and: pip install playwright
 """
 import functools, http.server, shutil, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+VERBOSE = '-v' in sys.argv[1:]
 bad = []
 
 
 def check(name, ok, more=''):
-    print(('ok   ' if ok else 'FAIL ') + name + (f'  {more}' if more and not ok else ''))
+    if VERBOSE or not ok:
+        print(('ok   ' if ok else 'FAIL ') + name + (f'  {more}' if more and not ok else ''))
     ok or bad.append(name)
 
 
@@ -285,7 +290,8 @@ with sync_playwright() as p:
     r1 = rate()
     sp.evaluate("document.hasFocus=()=>false")
     r2 = rate()
-    print(f'     {r1:.0f} pictures a second in use, {r2:.0f} beside another window')
+    if VERBOSE:
+        print(f'     {r1:.0f} pictures a second in use, {r2:.0f} beside another window')
     check('it leaves room for other apps', 8 < r2 <= 21 and 8 < r1 <= 31.5, (r1, r2))
     sp.close()
     check('and is hidden from behind', pg.evaluate(look + "('#6d4530',Math.PI)") == 0)
@@ -976,7 +982,8 @@ with sync_playwright() as p:
     pg.goto(URL)
     pg.wait_for_timeout(700)
     ms = pg.evaluate("new Promise(r=>{let n=0,t=performance.now();const f=()=>++n<60?requestAnimationFrame(f):r((performance.now()-t)/60);f()})")
-    print(f'     about {ms:.0f} ms a frame here, without a graphics card')
+    if VERBOSE:
+        print(f'     about {ms:.0f} ms a frame here, without a graphics card')
     b.close()
-print('\nAll well.' if not bad else f'\n{len(bad)} to look at: ' + ', '.join(bad))
+print('All well.' if not bad else f'{len(bad)} to look at: ' + ', '.join(bad))
 sys.exit(1 if bad else 0)
