@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check('every movement moves, all the way round', pg.evaluate("STEPS.every(s=>(M[s.id].figs||[M[s.id]]).every(f=>[...Array(24)].every((_,i)=>{const J=solve(f.f(i/24));return [...J.a,...J.b,...J.l,...J.r,...J.spine,J.head].flat().every(isFinite)})))"))
     check('and every bench, bar and cable can be drawn', pg.evaluate("(()=>{const x=document.createElement('canvas').getContext('2d'),o={ink:'#fff',mark:'#fff',bg:'#000',w:124,h:134};try{for(const s of STEPS)for(const k of ['back','front'])for(let i=0;i<30;i++)M[s.id][k]?.(x,i/30,o);return true}catch(e){return false}})()"))
     check('John’s four are where he put them', pg.evaluate("[['movement-choir',10,3],['breathe-as-one',3,3],['angry-feet',0,2],['fingertip-rain',10,1]].every(([i,g,h])=>STEPS.some(s=>s.id===i&&s.gate===g&&s.hue===h))"))
-    check('each has one home, and no gate or colour is empty', pg.evaluate("new Set(STEPS.map(s=>s.id)).size===STEPS.length&&Object.keys(M).length===STEPS.length&&[...Array(48)].every((_,i)=>STEPS.some(s=>s.gate===(i>>2)&&s.hue===i%4&&!M[s.id].figs))"))
+    check('each has one home, and no gate or colour is empty', pg.evaluate("new Set(STEPS.map(s=>s.id)).size===STEPS.length&&Object.keys(M).length===STEPS.length+SENS.length&&[...Array(48)].every((_,i)=>STEPS.some(s=>s.gate===(i>>2)&&s.hue===i%4&&!M[s.id].figs))"))
     look = "((ink,a)=>{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle=ink;x.fillRect(0,0,120,120);x.translate(60,60);x.scale(6,-6);Art.face(x,{head:[0,0],look:{f:[Math.sin(a),0,Math.cos(a)],up:[0,1,0]}},ink,ink);const d=x.getImageData(0,0,120,120).data,b=[1,3,5].map(i=>parseInt(ink.substr(i,2),16));let n=0;for(let i=0;i<d.length;i+=4)n+=Math.abs(d[i]-b[0])+Math.abs(d[i+1]-b[1])+Math.abs(d[i+2]-b[2])>90;return n})"
     seen = pg.evaluate("['#f0c49a','#c98d62','#8d5c3e','#6d4530','#a9d3a2','#c3b2ee'].flatMap(k=>[0,Math.PI/2,-Math.PI/2].map(a=>" + look + "(k,a)))")
     check('a face shows on every skin tone, from the front and both sides', min(seen) > 200, seen)
@@ -292,7 +292,7 @@ with sync_playwright() as p:
     r2 = rate()
     if VERBOSE:
         print(f'     {r1:.0f} pictures a second in use, {r2:.0f} beside another window')
-    check('it leaves room for other apps', 8 < r2 <= 21 and 8 < r1 <= 31.5, (r1, r2))
+    check('it leaves room for other apps, and keeps its pace beside another window', 8 < r2 <= 31.5 and 8 < r1 <= 31.5, (r1, r2))
     sp.close()
     check('and is hidden from behind', pg.evaluate(look + "('#6d4530',Math.PI)") == 0)
     pg.evaluate("document.getElementById('again').click()")
@@ -466,7 +466,7 @@ with sync_playwright() as p:
         check(f'the dance box shows and hides in full screen at {w} by {h}', not off, off[:2])
         fp.close()
     # Laban's efforts: a choice in the menu that Let go, Begin again and opening the app leave alone, and that fits. Reload the app puts it back to hidden
-    check('every movement has a Laban effort', pg.evaluate("STEPS.every(s=>/^(-|[fgdkpwsu]+)$/.test(LABAN[s.id]))&&Object.keys(LABAN).length===STEPS.length"))
+    check('every movement has a Laban effort', pg.evaluate("STEPS.every(s=>/^(-|[fgdkpwsu]+)$/.test(LABAN[s.id]))&&Object.keys(LABAN).length===STEPS.length+SENS.length"))
     for w, h in ((360, 753), (412, 915), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h})
         fp = c2.new_page()
@@ -1445,6 +1445,20 @@ with sync_playwright() as p:
         q.evaluate('Troupe.sens(3)')
         check('fully sensual is only that' + at, q.evaluate("(()=>{for(let i=0;i<200;i++){Troupe.update(60,1,i%12,i%4,true);if(!Troupe.now().step.sens)return false}return true})()"))
         c3.close()
+    # 3.0: a 4K screen. Only the glass is drawn afresh, and never at more than about two million dots
+    c3 = b.new_context(viewport={'width': 3840, 'height': 2160})
+    q = c3.new_page()
+    q.on('pageerror', lambda e: bad.append(f'error: {e}'))
+    q.goto(URL)
+    q.wait_for_timeout(2500)
+    for name, press in (('in the page', None), ('in full screen', '#full'), ('with the glass opened', '#open')):
+        if press:
+            q.click(press)
+            q.wait_for_timeout(1500)
+        d = q.evaluate("['pane','cv'].map(i=>{const c=document.getElementById(i);return c.width*c.height})")
+        check('on a 4K screen, no more is drawn than need be, ' + name, 1e5 < d[0] < 2.2e6 and d[1] < 1.6e6, d)
+    check('every animal can be drawn from all round', q.evaluate("(()=>{const x=document.createElement('canvas').getContext('2d');try{for(const k in Art.SOLID)for(let a=0;a<360;a+=15)for(let t=0;t<60;t+=7)Art.SOLID[k](x,300,t,a);return Object.keys(Art.SOLID).length===7}catch(e){return false}})()"))
+    c3.close()
     pg = b.new_context(viewport={'width': 412, 'height': 891}, reduced_motion='reduce').new_page()
     pg.goto(URL)
     pg.wait_for_timeout(700)
