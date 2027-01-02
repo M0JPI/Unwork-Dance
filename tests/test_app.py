@@ -32,6 +32,14 @@ URL = f'http://127.0.0.1:{server.server_port}/'
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+    # the welcome has tests of its own, at the end. Everywhere else it's put away as the page opens, leaving nothing kept
+    plain = b.new_context
+
+    def past_the_welcome(**k):
+        c = plain(**k)
+        c.add_init_script("addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('hello').hidden){document.getElementById('comein').click();document.getElementById('hello').hidden=true;document.activeElement.blur();localStorage.removeItem('unwork-dance:welcomed')}})")
+        return c
+    b.new_context = past_the_welcome
     cx = b.new_context(viewport={'width': 360, 'height': 740}, has_touch=True)
     pg = cx.new_page()
     errors = []
@@ -1504,6 +1512,69 @@ with sync_playwright() as p:
         check('every sensual movement works, and has a gate, a colour and an effort' + at, q.evaluate("SENS.length===97&&new Set(SENS.map(s=>s.gate+'.'+s.hue)).size===48&&SENS.every(s=>M[s.id]&&LABAN[s.id])"))
         q.evaluate('Troupe.sens(3)')
         check('fully sensual is only that' + at, q.evaluate("(()=>{for(let i=0;i<200;i++){Troupe.update(60,1,i%12,i%4,true);if(!Troupe.now().step.sens)return false}return true})()"))
+        c3.close()
+    # 3.1: in full screen held upright, the space above the dance box does for the sensual box as well as the space below it
+    for w, h in ((360, 753), (360, 638)):
+        c3 = b.new_context(viewport={'width': w, 'height': h})
+        q = c3.new_page()
+        q.on('pageerror', lambda e: bad.append(f'error: {e}'))
+        q.goto(URL)
+        q.wait_for_timeout(1500)
+        q.click('#full')
+        q.wait_for_timeout(600)
+        q.click('#cap')
+        q.wait_for_timeout(1300)
+        for where in ('with the wheel', 'with the glass opened', 'let go'):
+            if where == 'with the glass opened':
+                q.click('#open')
+                q.wait_for_timeout(600)
+            if where == 'let go':
+                q.click('#open')
+                q.keyboard.press('Space')
+                q.wait_for_timeout(1300)
+            top = q.evaluate("document.getElementById('fsBox').getBoundingClientRect().top")
+            above, below, on = (88, top - 14), (30, h - 28), (37, top - 22)
+            state = "[Troupe.level(),Sound.isOn(),document.body.classList.contains('god'),Opus.on(),document.getElementById('fsBox').hidden]"
+            got, was = [], q.evaluate(state)
+            for one in (above, below):
+                for two in (above, below, on):
+                    for spot in (one, two):
+                        q.mouse.click(*spot)
+                        q.wait_for_timeout(130)
+                        q.mouse.click(*spot)
+                        q.wait_for_timeout(700)
+                        got.append(q.is_visible('#sens'))
+            now = q.evaluate(state)
+            clear = q.evaluate('([x,y])=>Game.hit(x,y-document.getElementById("stage").getBoundingClientRect().top)', list(above))
+            check(f'above the dance box and below it, two taps show and hide the sensual box, {where} ({w} by {h})', got == [True, False] * 6 and now == was and clear in ('dark', 'glass'), (got, was, now, clear))
+        c3.close()
+    # 3.1: the welcome, the first time and after Reload the app, and not otherwise
+    for w, h in ((360, 638), (360, 753), (780, 330), (1366, 768)):
+        c3 = plain(viewport={'width': w, 'height': h})
+        q = c3.new_page()
+        q.on('pageerror', lambda e: bad.append(f'error: {e}'))
+        q.goto(URL)
+        q.wait_for_timeout(1800)
+        at = f' ({w} by {h})'
+        check('the welcome shows the first time' + at, q.is_visible('#hello h2') and q.evaluate("document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#hello')!=null"))
+        check('and fits without scrolling' + at, q.evaluate("(()=>{const e=document.getElementById('hello');return e.scrollHeight<=e.clientHeight&&e.scrollWidth<=e.clientWidth})()"))
+        q.keyboard.press('s')
+        q.keyboard.press('ArrowRight')
+        check('the keys wait behind it' + at, not q.evaluate('Sound.isOn()') and q.evaluate("document.activeElement.id==='hello'&&document.querySelector('.app').inert"))
+        q.reload()
+        q.wait_for_timeout(1500)
+        check('it waits until Come in is pressed' + at, q.is_visible('#hello'))
+        q.keyboard.press('Enter')
+        q.wait_for_timeout(900)
+        check('Come in puts it away, and lets go of nothing' + at, not q.is_visible('#hello') and not q.evaluate("App.state().god||document.querySelector('.app').inert"))
+        q.reload()
+        q.wait_for_timeout(1500)
+        check('it does not come back by itself' + at, not q.is_visible('#hello'))
+        q.click('#menu')
+        q.evaluate("window.old=1;document.getElementById('reload').click()")
+        q.wait_for_function('window.old===undefined')
+        q.wait_for_timeout(1500)
+        check('Reload the app brings it back' + at, q.is_visible('#hello'))
         c3.close()
     # 3.0: a 4K screen. Only the glass is drawn afresh, and never at more than about two million dots
     c3 = b.new_context(viewport={'width': 3840, 'height': 2160})
