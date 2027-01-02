@@ -33,7 +33,8 @@ GitHub Pages serves it from `main` and `/ (root)`, and rebuilds it after every p
 | `alchemy.js` | the map: every movement's gate, colour, name and words |
 | `troupe.js` | how the faeries choose, and how the two of them dance together |
 | `icon.svg` | the icon the PNGs are made from |
-| `figure.js`, `moves.js` | the dancing figure and its 179 movements, from Dance Cycle and 5Rhythms Movements |
+| `figure.js`, `moves.js` | the dancing figure and its movements, from Dance Cycle and 5Rhythms Movements, and some made for this game |
+| `turn.js` | the same figure in 3D, so that the faeries can turn. It's worked out in 3D and drawn flat |
 
 To try a change, run `python3 -m http.server` in this folder and open `http://localhost:8000`. After any change, run `python3 build/build.py`, so installed copies fetch the new version, then `python3 tests/test_app.py`, which presses every button. It prints only what fails; add `-v` to see every check.
 

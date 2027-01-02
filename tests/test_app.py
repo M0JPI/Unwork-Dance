@@ -1403,6 +1403,48 @@ with sync_playwright() as p:
     check('Reload clears all this app has kept, and nothing of the other apps', pg.evaluate(kept) == 0 and pg.evaluate("localStorage.getItem('dance-wave:test')") == 'kept' and pg.evaluate("App.state().word==='Love'&&!document.body.classList.contains('laban')"), pg.evaluate('JSON.stringify(localStorage)'))
     check('and it is kept for offline again', pg.evaluate("navigator.serviceWorker.ready.then(()=>caches.keys()).then(k=>k.length===1)"))
     check('with no errors', not errors, errors[:3])
+    # 3.0: turning, sensual movements, and the two corner boxes
+    for w, h in ((360, 638), (1366, 768), (780, 330)):
+        c3 = b.new_context(viewport={'width': w, 'height': h})
+        q = c3.new_page()
+        q.on('pageerror', lambda e: bad.append(f'error: {e}'))
+        q.goto(URL)
+        q.wait_for_timeout(2500)
+        at = f' ({w} by {h})'
+        rect = q.evaluate("(()=>{const r=document.querySelector('#stage').getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]})()")
+
+        def twice(x, y):
+            q.mouse.click(x, y)
+            q.wait_for_timeout(130)
+            q.mouse.click(x, y)
+            q.wait_for_timeout(700)
+        check('both boxes start hidden' + at, not q.is_visible('#sens') and not q.is_visible('#rate'))
+        check('no sensual movements until asked for' + at, q.evaluate('Troupe.level()') == 0)
+        twice(rect[0] + 26, rect[3] - 26)
+        check('two taps bottom left show the sensual box, without sound' + at, q.is_visible('#sens') and not q.evaluate('Sound.isOn()'))
+        twice(rect[2] - 14, rect[1] + 14)
+        check('two taps top right show the pictures a second' + at, q.is_visible('#rate'))
+        said = []
+        for _ in range(4):
+            q.click('#sens')
+            q.wait_for_timeout(420)
+            said.append([q.inner_text('#sens'), q.evaluate('Troupe.level()')])
+        check('the four choices' + at, said == [['Sensual\nMixed in', 1], ['Sensual\nMore of it', 2], ['Fully\nSensual', 3], ['Sensual\nLeave out', 0]], said)
+        for box in ('#sens', '#rate'):
+            r = q.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.x+25,r.y+20]}", box)
+            twice(*r)
+            check(f'two quick taps hide {box}' + at, not q.is_visible(box) and q.evaluate('Game.Z.solid'))
+        q.click('#let')
+        q.wait_for_timeout(4000)
+        check('they turn while let go' + at, abs(q.evaluate('Game.Z.turn')) > 5, q.evaluate('Game.Z.turn'))
+        q.click('header [data-tab=cabinet]')
+        q.evaluate("()=>{const i=document.getElementById('turn');i.value=90;i.dispatchEvent(new Event('input',{bubbles:true}))}")
+        q.wait_for_timeout(1800)
+        check('the slider turns them, and takes control back' + at, abs(q.evaluate('Game.Z.turn') - 90) < 1 and not q.evaluate("document.body.classList.contains('god')"))
+        check('every sensual movement works, and has a gate, a colour and an effort' + at, q.evaluate("SENS.length===97&&new Set(SENS.map(s=>s.gate+'.'+s.hue)).size===48&&SENS.every(s=>M[s.id]&&LABAN[s.id])"))
+        q.evaluate('Troupe.sens(3)')
+        check('fully sensual is only that' + at, q.evaluate("(()=>{for(let i=0;i<200;i++){Troupe.update(60,1,i%12,i%4,true);if(!Troupe.now().step.sens)return false}return true})()"))
+        c3.close()
     pg = b.new_context(viewport={'width': 412, 'height': 891}, reduced_motion='reduce').new_page()
     pg.goto(URL)
     pg.wait_for_timeout(700)

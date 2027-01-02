@@ -91,6 +91,7 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 .top{position:sticky;top:0;display:flex;justify-content:flex-end;gap:4px;background:#221529;z-index:1;margin:0 -8px;padding:8px 0}.top button{padding:0 14px;font-weight:700;color:var(--soft)}.top #shake{border:2px solid var(--gold);border-radius:12px;color:var(--gold)}
 #sheet h3:first-child{margin-top:8px}#sheet p+p{margin-top:8px}details{border-bottom:1px solid var(--line)}.folds{margin-top:22px;border-top:1px solid var(--line)}summary{cursor:pointer;min-height:54px;padding:12px 0;font-weight:700;font-size:18px}details[open]{padding-bottom:14px}
 #done{position:fixed;inset:0;z-index:6;background:#0b0610;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;opacity:0;transition:opacity 2.5s}#done.on{opacity:1}#done canvas{width:150px;height:200px}#done p{max-width:34ch}#done button{border-radius:12px;background:var(--card);padding:0 20px;font-weight:700;margin-top:10px}
+#sens,#rate{position:absolute;z-index:5;min-height:44px;width:66px;padding:3px 2px;border-radius:10px;background:rgb(18 10 24/.82);color:#fff;font:600 13px/1.3 Carlito,Calibri,system-ui,sans-serif;text-align:center;border:1px solid #6d5480}#rate{right:4px;top:4px;width:auto;min-width:66px;padding:3px 6px}.fs #rate{top:calc(max(4px,env(safe-area-inset-top)) + 52px)}#sens{left:4px;bottom:4px}#sens b{color:var(--gold)}.sensed:not(.fs,[data-tab=opus]) #snd{bottom:50px;background:none}.fs #sens{bottom:56px}.fs.boxed:not(.land) #sens{bottom:calc(var(--foot) + 4px)}[data-tab=opus]:not(.still) :is(#sens,#rate),.part :is(#sens,#rate),:is(#sens,#rate)[hidden]{display:none}
 </style>
 </head>
 <body data-tab="play">
@@ -99,7 +100,7 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 <header><button data-tab="play" aria-pressed="true">Play</button><button data-tab="cabinet" aria-pressed="false">Cabinet</button><button data-tab="opus" aria-pressed="false" aria-label="Opus: the Magnum Opus">Opus</button><button id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="menu" class="ib" aria-label="About, and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <main>
  <div id="stage"><canvas id="cv" role="img" aria-label="The glass, inside its wheel. Touch it to play. The buttons below do the same things."></canvas>
-  <div id="doors" role="img"><i class="veil"></i><div class="leaf l"><svg></svg></div><div class="leaf r"><svg></svg></div></div>
+  <button id="sens" hidden></button><button id="rate" hidden aria-label="Pictures a second. Press to swap between 3D and flat"></button><div id="doors" role="img"><i class="veil"></i><div class="leaf l"><svg></svg></div><div class="leaf r"><svg></svg></div></div>
   <button id="snd" class="ib" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndx" d="M17 9l4 6M21 9l-4 6"/></svg></button>
   <button id="open" class="ib" aria-pressed="false" aria-label="Open the glass: hide the wheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22"/></svg></button>
   <div class="card" id="fsBox" hidden><h3 id="fsn"></h3><p id="fst"></p><p class="lab" id="fsl"></p><p class="d" id="fsw"></p></div>
@@ -118,6 +119,6 @@ dialog{border:0;border-radius:18px;background:#221529;color:var(--ink);width:cal
 <div id="toast" role="status"></div>
 <dialog id="sheet" aria-label="About, and settings"><div class="top"><button id="shake">Close the sitting</button><button id="shut" autofocus>Close</button></div><div id="sheetBody"></div></dialog>
 <div id="done" hidden><canvas aria-hidden="true"></canvas><h2>That’s finished for now.</h2><p class="lead">Let the fire down. Then the kettle, a walk, or an ordinary chat with somebody.</p><p class="d">Nothing was saved, because nothing was at stake.</p><button id="reopen">Open it again</button></div>
-<script src="words.js"></script><script src="figure.js"></script><script src="moves.js"></script><script src="alchemy.js"></script><script src="troupe.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="game.js"></script><script src="opus.js"></script><script src="app.js"></script>
+<script src="words.js"></script><script src="figure.js"></script><script src="moves.js"></script><script src="alchemy.js"></script><script src="troupe.js"></script><script src="turn.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="game.js"></script><script src="opus.js"></script><script src="app.js"></script>
 <script>if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>
