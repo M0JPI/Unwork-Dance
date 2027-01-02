@@ -1427,13 +1427,73 @@ with sync_playwright() as p:
         said = []
         for _ in range(4):
             q.click('#sens')
-            q.wait_for_timeout(420)
+            q.wait_for_timeout(600)
             said.append([q.inner_text('#sens'), q.evaluate('Troupe.level()')])
         check('the four choices' + at, said == [['Sensual\nMixed in', 1], ['Sensual\nMore of it', 2], ['Fully\nSensual', 3], ['Sensual\nLeave out', 0]], said)
         for box in ('#sens', '#rate'):
             r = q.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.x+25,r.y+20]}", box)
             twice(*r)
             check(f'two quick taps hide {box}' + at, not q.is_visible(box) and q.evaluate('Game.Z.solid'))
+        # 3.0.1: two taps anywhere in the corner hide its box, as they show it: beside the box, or one on it and one beside. The choice stays as it was, and no sound comes on
+        def pair(one, two):
+            q.mouse.click(*one)
+            q.wait_for_timeout(200)
+            q.mouse.click(*two)
+            q.wait_for_timeout(800)
+
+        def middle(s):
+            return q.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]}", s)
+        as_was = "[Troupe.level(),Game.Z.solid,Sound.isOn(),document.body.classList.contains('god'),Game.Z.gate]"
+        for where, press in (('in the page', None), ('with the glass opened', '#open'), ('in full screen, opened', '#full'), ('in full screen', '#open'), ('let go', '#let')):
+            if press == '#let':
+                q.keyboard.press('Escape')
+                q.evaluate("document.body.classList.contains('fs')&&document.querySelector('#fsMenu').click()")
+                q.wait_for_timeout(900)
+            if w != 360 and where not in ('in the page', 'in full screen, opened', 'in full screen'):
+                if press != '#let':
+                    q.click(press)
+                continue
+            if press:
+                q.click(press)
+                q.wait_for_timeout(1300)
+            for box, far in (('#sens', (1, -1)), ('#rate', (-1, 1))):
+                r = q.evaluate("(()=>{const r=document.querySelector('#stage').getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]})()")
+                # a place that shows the box and isn't under it
+                free = q.evaluate("""([box,l,t,r,b])=>{const sens=box==='#sens',e=document.querySelector(box);e.hidden=false;const q=e.getBoundingClientRect();e.hidden=true;const G=Game.size(),c=[];
+                    for(let i=4;i<108;i+=6)for(let j=4;j<100;j+=6){const x=sens?l+i:r-i,y=sens?b-j:t+j;if(x>q.left-4&&x<q.right+4&&y>q.top-4&&y<q.bottom+4)continue;if(document.elementFromPoint(x,y)?.id!=='cv'||G.round&&Math.hypot(x-l-G.cx,y-t-G.cy)<G.R*1.04)continue;c.push([x,y])}return c[c.length>>1]}""", [box, *r])
+                say = f' {box}, {where}' + at
+                check('there is room beside' + say, bool(free))
+                if not free:
+                    continue
+                twice(*free)
+                check('two taps in the corner show' + say, q.is_visible(box))
+                if box == '#sens':
+                    q.click(box)
+                    q.wait_for_timeout(800)
+                was = q.evaluate(as_was)
+                check('let go or not, as expected' + say, was[3] == (press == '#let'))
+                twice(*free)
+                check('two taps beside it hide' + say, not q.is_visible(box) and q.evaluate(as_was)[:4] == was[:4])
+                ways = [('on it, then beside', box, free), ('beside, then on it', free, box), ('twice on it', box, box)]
+                if box == '#sens':
+                    ways += [('twice on the sound button', '#snd', '#snd'), ('on it, then the sound button', box, '#snd'), ('the sound button, then on it', '#snd', box)]
+                for how, one, two in ways if w == 360 else ways[:1] + ways[3:4]:
+                    twice(*free)
+                    shown = q.is_visible(box)
+                    pair(*[middle(z) if isinstance(z, str) else z for z in (one, two)])
+                    now = q.evaluate(as_was)
+                    check(f'{how} hides' + say, shown and not q.is_visible(box) and now[:4] == was[:4], [shown, was, now])
+                if box == '#sens':
+                    q.evaluate('Troupe.level()') and [(twice(*free), [(q.click(box), q.wait_for_timeout(600)) for _ in range(4 - q.evaluate('Troupe.level()'))], twice(*middle(box)))]
+            if press != '#let':
+                check('sound still comes on with one tap, ' + where + at, (twice(*middle('#snd')), q.is_visible('#sens'), q.click('#snd'), q.wait_for_timeout(700), q.evaluate('Sound.isOn()'))[1::3] == (True, True))
+                q.click('#snd')
+                q.wait_for_timeout(700)
+                twice(*middle('#sens'))
+                check('and off again, ' + where + at, not q.evaluate('Sound.isOn()') and not q.is_visible('#sens'))
+        q.evaluate("document.body.classList.contains('god')&&document.querySelector('#let').click()")
+        q.wait_for_timeout(300)
+        q.evaluate("Game.Z.open&&document.querySelector('#open').click()")
         q.click('#let')
         q.wait_for_timeout(4000)
         check('they turn while let go' + at, abs(q.evaluate('Game.Z.turn')) > 5, q.evaluate('Game.Z.turn'))
