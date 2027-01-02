@@ -755,6 +755,17 @@ with sync_playwright() as p:
                 got.append((how, 'and round again', fp.evaluate('[Opus.state().gate,ORDERS.findIndex(o=>o.id===Opus.state().order)]') == [0, (o + 1) % 5]))
     check('once Go round again has come, taking hold again shows the page after the twelfth gate', all(g[-1] for g in got) and not broke, (got, broke))
     c2.close()
+    # the names of the five orders fit on their buttons
+    for w, h in ((360, 638), (780, 330), (1024, 600), (1366, 768)):
+        c2 = b.new_context(viewport={'width': w, 'height': h})
+        fp = c2.new_page()
+        fp.goto(URL)
+        fp.wait_for_timeout(1000)
+        fp.click('header [data-tab=opus]')
+        fp.wait_for_timeout(1500)
+        r = fp.evaluate("[...document.querySelectorAll('.ords button')].map(e=>{const s=e.querySelector('span').getBoundingClientRect(),q=e.getBoundingClientRect();return[e.innerText,s.left-q.left,q.right-s.right]})")
+        check(f'the names of the orders fit their buttons at {w} by {h}', len(r) == 5 and all(x[1] >= 2 and x[2] >= 2 for x in r), r)
+        c2.close()
     # three taps on the glass in the same place open Opus
     for w, h in ((360, 753), (780, 360), (1366, 768)):
         c2 = b.new_context(viewport={'width': w, 'height': h}, has_touch=True)
@@ -1174,7 +1185,7 @@ with sync_playwright() as p:
             got.append((name, o, n, n[0] == 0 if o == 'wheel' else n[0] == n[1] > 0 and n[2]))
     fp.evaluate("Opus.more(1)")
     got.append(('open', fp.locator('.leaf.l [data-hue]').count() == 0))
-    check("Opus outlines the response that goes with Play's colour, but not in The wheel", all(x[-1] for x in got), got)
+    check("Opus outlines the response that goes with Play's colour, but not in Emotions Compass", all(x[-1] for x in got), got)
     c2.close()
     # in Opus the buttons stay where they are on every page, with and without the small dancer
     for w, h in ((360, 638), (360, 753), (780, 330), (780, 360), (1366, 664)):
